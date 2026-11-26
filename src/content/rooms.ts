@@ -143,10 +143,10 @@ const ROOM_DEFINITIONS = [
     slug: 'epilogo',
     navName: 'Epílogo',
     title: 'Zamel,',
-    subtitle: 'Amsterdam · Início de Fevereiro',
+    subtitle: 'Holanda · Final de Fevereiro',
     coordinates: '52°22′23″N · 04°53′42″E · NOSSA CASA',
     prose:
-      'Toda travessia precisa de duas mãos para virar lar. Do Brasil a Amsterdam, o próximo capítulo começa no início de fevereiro.',
+      'Toda travessia precisa de duas mãos para virar lar. Do Brasil à Holanda, o próximo capítulo começa no final de fevereiro.',
   },
 ] as const satisfies readonly RoomDefinition[];
 

@@ -46,14 +46,26 @@ describe('content configuration and bundled local assets', () => {
   });
 
   it('contains Bruno and Zamel move-in values verbatim', () => {
-    expect(PERSONAL_CONFIG.recipientName).toBe('Isabela');
-    expect(PERSONAL_CONFIG.recipientNickname).toBe('Zamel');
+    expect(PERSONAL_CONFIG.residents).toBe('Bruno & Zamel');
     expect(PERSONAL_CONFIG.senderName).toBe('Bruno Vidotto');
-    expect(PERSONAL_CONFIG.startDate).toBe('Início de Fevereiro');
-    expect(PERSONAL_CONFIG.destination).toBe('Amsterdam, Países Baixos');
-    expect(PERSONAL_CONFIG.inviteQuestion).toBe('Você aceita morar comigo em Amsterdam?');
+    expect(PERSONAL_CONFIG.startDate).toBe('Final de Fevereiro');
+    expect(PERSONAL_CONFIG.destination).toBe('Países Baixos');
+    expect(PERSONAL_CONFIG.inviteQuestion).toBe('Você aceita morar comigo na Holanda?');
+    expect(PERSONAL_CONFIG.projectTitle).toBe('HOLANDA · NOSSA CASA');
+    expect(PERSONAL_CONFIG.closingQuote).toMatch(/— e no final de fevereiro ele começa em outro continente\.$/);
     expect(PERSONAL_CONFIG.dodgeFootnotes.length).toBeGreaterThanOrEqual(7);
     expect(PERSONAL_CONFIG.approvalStampLabel).toBe('MUDANÇA APROVADA');
+  });
+
+  it('speaks of Holanda and the end of February throughout the finale', () => {
+    const finale = [
+      ...Object.values(PERSONAL_CONFIG).flat(),
+      EPILOGUE_ROOM.subtitle,
+      EPILOGUE_ROOM.coordinates,
+      EPILOGUE_ROOM.prose,
+    ].join(' ');
+    expect(finale).not.toMatch(/amsterdam|in[ií]cio de fevereiro/i);
+    expect(EPILOGUE_ROOM.subtitle).toBe('Holanda · Final de Fevereiro');
   });
 
   it('defines 4 authentic Van Gogh letter excerpts with Portuguese translations', () => {

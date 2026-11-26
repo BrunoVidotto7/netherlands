@@ -132,8 +132,10 @@ describe('SalaEpilogue — Act 1 & Act 2', () => {
 
     const orbit = screen.getByTestId('journey-orbital-svg');
     expect(orbit).toHaveTextContent('BRASIL');
-    expect(orbit).toHaveTextContent('INÍCIO DE FEVEREIRO');
-    expect(orbit).toHaveTextContent('AMSTERDAM · NOSSA CASA');
+    expect(orbit).toHaveTextContent('FINAL DE FEVEREIRO');
+    expect(orbit).toHaveTextContent('HOLANDA · NOSSA CASA');
+    const labels = Array.from(section.querySelectorAll('[aria-label]'), (node) => node.getAttribute('aria-label')).join(' ');
+    expect(`${section.textContent} ${labels}`).not.toMatch(/amsterdam|in[ií]cio de fevereiro/i);
     // The glow is scoped to the static orbit layer; the endlessly travelling star stays unfiltered.
     const glowLayer = screen.getByTestId('journey-glow-layer');
     const star = screen.getByTestId('journey-star');
@@ -441,9 +443,10 @@ describe('SalaEpilogue — Act 3 commemorative plate', () => {
     expect(plate.className).toContain('bg-[#081020]/85');
 
     expect(screen.getByText('MUDANÇA APROVADA')).toBeInTheDocument();
-    expect(screen.getByText('AMSTERDAM · NOSSA CASA')).toBeInTheDocument();
-    expect(screen.getByText('Início de Fevereiro')).toBeInTheDocument();
-    expect(screen.getByText('Bruno Vidotto & Isabela (Zamel)')).toBeInTheDocument();
+    expect(screen.getByText('HOLANDA · NOSSA CASA')).toBeInTheDocument();
+    expect(screen.getByText('Final de Fevereiro')).toBeInTheDocument();
+    expect(screen.getByText('Bruno & Zamel')).toBeInTheDocument();
+    expect(screen.getByText('Países Baixos')).toBeInTheDocument();
     expect(screen.getByText(PERSONAL_CONFIG.destination)).toBeInTheDocument();
     expect(screen.getByText(PERSONAL_CONFIG.startPointLabel)).toBeInTheDocument();
     expect(screen.getByText(PERSONAL_CONFIG.approvalStatus)).toBeInTheDocument();

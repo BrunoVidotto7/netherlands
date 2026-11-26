@@ -414,7 +414,7 @@ function InviteArena({ onAccept }: InviteArenaProps): JSX.Element {
         data-testid="invite-arena"
         data-dodge-count={dodgeCount}
         role="group"
-        aria-label="Resposta ao convite para morar em Amsterdam"
+        aria-label="Resposta ao convite para morar na Holanda"
         onMouseMove={handleArenaMouseMove}
         className="relative h-[240px] w-full max-w-[640px] overflow-hidden rounded-[48px] border border-[var(--color-hairline)] bg-[#081020]/55 shadow-[0_0_0_6px_rgba(240,194,89,0.05),0_0_48px_rgba(240,194,89,0.08)] backdrop-blur-[6px] sm:rounded-full"
       >
@@ -471,11 +471,10 @@ interface PlateField {
 }
 
 function buildPlateFields(): readonly PlateField[] {
-  const { senderName, recipientName, recipientNickname } = PERSONAL_CONFIG;
   return [
     { label: 'Destino', value: PERSONAL_CONFIG.destination },
     { label: 'Chegada', value: PERSONAL_CONFIG.startDate },
-    { label: 'Moradores', value: `${senderName} & ${recipientName} (${recipientNickname})` },
+    { label: 'Moradores', value: PERSONAL_CONFIG.residents },
     { label: 'Ponto de Partida', value: PERSONAL_CONFIG.startPointLabel },
     { label: 'Status', value: PERSONAL_CONFIG.approvalStatus },
   ];

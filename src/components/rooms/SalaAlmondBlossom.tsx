@@ -12,9 +12,9 @@ export interface SalaAlmondBlossomProps {
 const ROOM = getRoom('fevereiro');
 
 /**
- * Sala VI (`#fevereiro`): pairs Van Gogh's `Almond Blossom` (February 1890) with
+ * Sala VIII (`#fevereiro`): pairs Van Gogh's `Almond Blossom` (February 1890) with
  * an Amsterdam winter canal photograph over gently drifting ambient petals and
- * reveals the cursive bridge note into Sala VII.
+ * reveals the cursive bridge note into Sala IX.
  */
 export function SalaAlmondBlossom({
   paused = false,
@@ -72,7 +72,7 @@ export function SalaAlmondBlossom({
               Février 1890 — Pour une vie nouvelle
             </p>
             <p className="font-serif-italic max-w-xl text-[clamp(1.15rem,2.1vw,1.5rem)] leading-[1.48] text-[var(--color-cream)]">
-              Ele pintou esse quadro em fevereiro para celebrar uma vida nova chegando. E é exatamente no início de fevereiro que a nossa começa em Amsterdam.
+              Ele pintou esse quadro em fevereiro para celebrar uma vida nova chegando. E é exatamente no final de fevereiro que a nossa começa na Holanda.
             </p>
             <button
               type="button"

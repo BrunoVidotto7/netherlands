@@ -33,7 +33,7 @@ const LABEL_STYLE = {
 const JOURNEY_NODES: readonly JourneyNode[] = [
   { label: 'BRASIL', cx: 64, cy: 176, labelX: 28, labelY: 208, anchor: 'start', accent: AMBER },
   {
-    label: 'INÍCIO DE FEVEREIRO',
+    label: 'FINAL DE FEVEREIRO',
     cx: 280,
     cy: 56,
     labelX: 280,
@@ -42,7 +42,7 @@ const JOURNEY_NODES: readonly JourneyNode[] = [
     accent: GOLD,
   },
   {
-    label: 'AMSTERDAM · NOSSA CASA',
+    label: 'HOLANDA · NOSSA CASA',
     cx: 496,
     cy: 176,
     labelX: 532,
@@ -84,15 +84,15 @@ function TravellingStar({ animated }: { animated: boolean }): JSX.Element {
 }
 
 /**
- * Golden orbital diagram of the crossing: `BRASIL` ── `INÍCIO DE FEVEREIRO` ──
- * `AMSTERDAM · NOSSA CASA`, traced as one luminous arc under the spiral sky.
+ * Golden orbital diagram of the crossing: `BRASIL` ── `FINAL DE FEVEREIRO` ──
+ * `HOLANDA · NOSSA CASA`, traced as one luminous arc under the spiral sky.
  */
 export function JourneyOrbitalSvg({ animated = true }: JourneyOrbitalSvgProps): JSX.Element {
   return (
     <svg
       viewBox="0 0 560 230"
       role="img"
-      aria-label="Travessia: Brasil, início de fevereiro, Amsterdam · nossa casa"
+      aria-label="Travessia: Brasil, final de fevereiro, Holanda · nossa casa"
       data-testid="journey-orbital-svg"
       data-animated={animated ? 'true' : 'false'}
       className="h-auto w-full overflow-visible"

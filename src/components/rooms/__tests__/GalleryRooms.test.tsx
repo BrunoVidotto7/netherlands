@@ -278,7 +278,7 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     expect(vignetteText.textContent).toBe(firstCopy);
   });
 
-  it('Sala VI (#fevereiro) renders Almond Blossom + winter canal medallions, ambient petals, and February letter jump', () => {
+  it('Sala VIII (#fevereiro) renders Almond Blossom + winter canal medallions, ambient petals, and February letter jump', () => {
     const onJumpToEpilogue = vi.fn();
     const { container } = render(
       <SalaAlmondBlossom paused={false} onJumpToEpilogue={onJumpToEpilogue} />,
@@ -305,7 +305,7 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
 
     const bridgeNote = screen.getByTestId('february-bridge-note');
     expect(bridgeNote).toBeInTheDocument();
-    expect(bridgeNote).toHaveTextContent(/fevereiro/i);
+    expect(bridgeNote).toHaveTextContent('E é exatamente no final de fevereiro que a nossa começa na Holanda.');
     expect(bridgeNote.querySelector('.font-letter')).toBeInTheDocument();
 
     const jumpBtn = screen.getByRole('button', { name: /epílogo|sala vii/i });
@@ -361,7 +361,7 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     expect(() => render(<CelebrationCanvas mode="ambient-petals" />)).not.toThrow();
   });
 
-  it('Sala VI forwards paused prop to CelebrationCanvas', () => {
+  it('Sala VIII forwards paused prop to CelebrationCanvas', () => {
     const { rerender } = render(
       <SalaAlmondBlossom paused={false} onJumpToEpilogue={vi.fn()} />,
     );
