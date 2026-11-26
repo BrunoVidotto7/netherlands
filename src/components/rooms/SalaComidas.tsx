@@ -1,6 +1,7 @@
 import { useState, type JSX } from 'react';
 import { getRoom, ROOM_IMAGES } from '../../content/rooms';
 import { FOOD_CATALOG, type FoodType } from '../../content/foods';
+import { reportRoomImageFailure } from '../../lib/roomImageLog';
 import { CircularMedallion } from '../CircularMedallion';
 import { FoodStudyOverlay } from '../svg/FoodStudyOverlay';
 import { RoomSection } from './RoomSection';
@@ -14,12 +15,7 @@ export function SalaComidas(): JSX.Element {
   return (
     <RoomSection room={ROOM} tag="STROOPWAFEL & COMPANHIA">
       <div className="flex flex-col items-center justify-center gap-14 xl:flex-row xl:gap-16"
-        onErrorCapture={(event) => {
-          if (event.target instanceof HTMLImageElement) {
-            console.warn({ event: 'room_image', outcome: 'failure', room: ROOM.slug,
-              cause: 'image_load', asset: event.target.getAttribute('src') });
-          }
-        }}>
+        onErrorCapture={reportRoomImageFailure(ROOM.slug)}>
         <CircularMedallion src={ROOM_IMAGES[entry.image]} alt={entry.alt} size="lg" tone="photo"
           motion="drift" label="Comidas de Amsterdam · Fotografia real"
           overlay={<FoodStudyOverlay activeFood={activeFood} />} />

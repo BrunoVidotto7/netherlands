@@ -18,6 +18,11 @@ describe('navigationState', () => {
     expect(shouldUnlockEpilogue(EPILOGUE_ROOM.id, false)).toBe(true);
   });
 
+  it('never unlocks at Madrugada, the room right before Fevereiro', () => {
+    expect(getRoom('madrugada').id).toBe(getRoom(EPILOGUE_UNLOCK_SLUG).id - 1);
+    expect(shouldUnlockEpilogue(getRoom('madrugada').id, false)).toBe(false);
+  });
+
   it('gates only the epilogue', () => {
     for (const room of ROOMS.slice(0, -1)) {
       expect(canJumpToRoom(room.id, false)).toBe(true);

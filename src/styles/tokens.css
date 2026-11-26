@@ -234,7 +234,25 @@
     animation: medallion-breeze 7.6s ease-in-out infinite;
   }
 
+  /* Madrugada pulse: plain rings, never a filter; inline styles set the 124 BPM timing. */
+  .techno-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--color-gold) var(--pulse-mix, 55%), transparent);
+    pointer-events: none;
+  }
+
+  .techno-pulse-ring {
+    opacity: 0.35;
+    will-change: opacity, transform;
+    animation: techno-pulse 1452ms ease-in-out infinite;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .techno-pulse-ring {
+      animation: none;
+    }
+
     .medallion-motion-drift,
     .medallion-motion-lantern,
     .medallion-motion-breeze {
@@ -285,5 +303,17 @@
   }
   50% {
     transform: translate3d(3px, -4px, 0) rotate(0.8deg);
+  }
+}
+
+@keyframes techno-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
   }
 }

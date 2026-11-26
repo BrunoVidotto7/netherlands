@@ -24,7 +24,7 @@ export const PERSONAL_CONFIG: PersonalConfig = {
   destination: 'Amsterdam, Países Baixos',
   revealEyebrow: 'NOTA PESSOAL · INÍCIO DE FEVEREIRO',
   revealParagraphs: [
-    'Você já conhece a notícia dessa proposta para Amsterdam — e, durante sete salas, fomos caminhando entre as tintas de Van Gogh, as fachadas sobre a água e os tijolos que fazem de uma cidade estrangeira um lugar habitável.',
+    'Você já conhece a notícia dessa proposta para Amsterdam — e, durante oito salas, fomos caminhando entre as tintas de Van Gogh, as fachadas sobre a água e os tijolos que fazem de uma cidade estrangeira um lugar habitável.',
     'Mas toda arquitetura só ganha sentido quando tem quem chegue em casa no fim do dia. Eu não quero ir para Amsterdam só para trabalhar e mandar fotos dos canais: quero abrir a porta do nosso apartamento no início de fevereiro com você já do meu lado.',
     'Morar juntos lá — dividir o frio gentil da manhã, os cafés acesos às cinco da tarde, as bicicletas na ponte e a liberdade de não ter passagem de volta marcada.',
   ],

@@ -14,7 +14,7 @@ describe('content configuration and bundled local assets', () => {
 
   it('keeps the approved room order and derives unique numbering from position', () => {
     expect(ROOMS.map((room) => room.slug)).toEqual([
-      'abertura', 'fachadas', 'pontes', 'casa', 'comidas', 'noites', 'fevereiro', 'epilogo',
+      'abertura', 'fachadas', 'pontes', 'casa', 'comidas', 'noites', 'madrugada', 'fevereiro', 'epilogo',
     ]);
     ROOMS.forEach((room, index) => {
       expect(room.id).toBe(index + 1);
@@ -22,6 +22,13 @@ describe('content configuration and bundled local assets', () => {
       expect(room.navLabel.startsWith(`${room.roman} · `)).toBe(true);
     });
     expect(new Set(ROOMS.map((room) => room.slug)).size).toBe(ROOMS.length);
+  });
+
+  it('pins the approved nine-room numbering', () => {
+    expect(ROOMS.map((room) => room.navLabel)).toEqual([
+      'I · Abertura', 'II · Fachadas', 'III · Pontes', 'IV · A Casa', 'V · Comidas',
+      'VI · Noites', 'VII · Madrugada', 'VIII · Fevereiro', 'IX · Epílogo',
+    ]);
   });
 
   it('looks rooms up by slug and keeps the last room spoiler-safe', () => {

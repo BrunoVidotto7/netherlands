@@ -112,6 +112,15 @@ const ROOM_DEFINITIONS = [
       'Vincent descobriu que a noite tem mais cor do que o dia — azul-noite contra lanternas âmbar na água. Em Amsterdam, o cotidiano de fevereiro ganha esse mesmo brilho nas esquinas acesas depois do trabalho.',
   },
   {
+    slug: 'madrugada',
+    navName: 'Madrugada',
+    title: 'Depois da Meia-Noite',
+    subtitle: 'O Café Noturno (1888) × Amsterdam-Noord quando a cidade não dorme',
+    coordinates: '52°24′03″N · 04°53′30″E · AMSTERDAM-NOORD',
+    prose:
+      'Vincent pintou um café que nunca fechava, em vermelho e verde, para dizer o que as palavras não diziam. Do outro lado do IJ, os galpões do antigo estaleiro acordam quando o resto da cidade dorme: um grave que se sente no peito, luzes baixas e a balsa de volta ao amanhecer.',
+  },
+  {
     slug: 'fevereiro',
     navName: 'Fevereiro',
     title: 'Fevereiro: O Recomeço',

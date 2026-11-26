@@ -8,6 +8,7 @@ import { SalaIStarryNight } from './components/rooms/SalaIStarryNight';
 import { SalaIVHome } from './components/rooms/SalaIVHome';
 import { SalaComidas } from './components/rooms/SalaComidas';
 import { SalaCafeNights } from './components/rooms/SalaCafeNights';
+import { SalaMadrugada } from './components/rooms/SalaMadrugada';
 import { SalaAlmondBlossom } from './components/rooms/SalaAlmondBlossom';
 import { SalaEpilogue } from './components/rooms/SalaEpilogue';
 import { ALL_PRELOAD_IMAGES, EPILOGUE_ROOM, ROOMS, getRoom, type RoomId } from './content/rooms';
@@ -52,6 +53,7 @@ const ExhibitionRooms = memo(function ExhibitionRooms({
       <SalaIVHome />
       <SalaComidas />
       <SalaCafeNights />
+      <SalaMadrugada paused={paused} />
       <SalaAlmondBlossom paused={paused} onJumpToEpilogue={onJumpToEpilogue} />
       <SalaEpilogue paused={paused} onReplay={onReplay} />
     </>
