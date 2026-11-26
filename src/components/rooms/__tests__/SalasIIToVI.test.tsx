@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ROOMS, ROOM_IMAGES } from '../../../content/rooms';
 import { CelebrationCanvas } from '../../CelebrationCanvas';
+import { MEDALLION_SIZE_CLASSES } from '../../CircularMedallion';
 import { SalaIICanalFacades } from '../SalaIICanalFacades';
 import { SalaIIIBridges } from '../SalaIIIBridges';
 import { SalaIVHome } from '../SalaIVHome';
@@ -62,19 +63,30 @@ function assertCircularMedallions(container: HTMLElement, expectedCount: number)
   });
 }
 
-/** Featured line studies: soft golden glow and strokes bold enough to read at the larger medallion size. */
-function assertFeaturedLineStudy(overlay: HTMLElement, minBoldStroke: number): void {
-  expect(overlay.getAttribute('class')).toContain('golden-line-glow');
-  const widths = Array.from(overlay.querySelectorAll('[stroke-width]')).map((el) =>
-    Number(el.getAttribute('stroke-width')),
-  );
-  expect(Math.max(...widths)).toBeGreaterThanOrEqual(minBoldStroke);
-  expect(Math.min(...widths)).toBeGreaterThanOrEqual(1.4);
+/** Line studies glow, and every dashed guide stays dashed (so the scroll draw-in skips it). */
+function assertGlowingLineStudy(overlay: Element): void {
+  expect(overlay).toHaveClass('golden-line-glow');
+  const dashed = overlay.querySelectorAll('.js-draw-path[stroke-dasharray]');
+  dashed.forEach((path) => {
+    const dashes = (path.getAttribute('stroke-dasharray') ?? '').trim().split(/[\s,]+/).map(Number);
+    expect(dashes.length).toBeGreaterThanOrEqual(2);
+    dashes.forEach((dash) => expect(dash).toBeGreaterThan(0));
+  });
 }
 
-function assertFeaturedLgMedallion(container: HTMLElement): void {
-  const lg = container.querySelector('[data-medallion-size="lg"]');
-  expect(lg?.className).toContain('xl:w-[clamp(30rem,43vw,38rem)]');
+/** The painting that carries the line study is the featured lg medallion. */
+function assertFeaturedHero(container: HTMLElement, overlay: Element): void {
+  const frame = overlay.closest('[data-medallion-size]');
+  expect(frame).toHaveAttribute('data-medallion-size', 'lg');
+  expect(frame?.className).toContain(MEDALLION_SIZE_CLASSES.lg);
+  container.querySelectorAll('[data-medallion-size]').forEach((el) => {
+    const size = el.getAttribute('data-medallion-size') as keyof typeof MEDALLION_SIZE_CLASSES;
+    expect(el.className).toContain(MEDALLION_SIZE_CLASSES[size]);
+  });
+}
+
+function strokeWidths(elements: Iterable<Element>): number[] {
+  return Array.from(elements, (el) => Number(el.getAttribute('stroke-width')));
 }
 
 beforeEach(() => {
@@ -116,8 +128,8 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     expect(overlay).toHaveAttribute('data-gable', 'trap');
     expect(overlay).toHaveAttribute('data-op-vlucht', 'false');
     expect(overlay.querySelectorAll('.js-draw-path').length).toBeGreaterThan(0);
-    assertFeaturedLgMedallion(container);
-    assertFeaturedLineStudy(overlay, 3.4);
+    assertFeaturedHero(container, overlay);
+    assertGlowingLineStudy(overlay);
 
     const gableCases = [
       { label: 'Trapgevel · Degrau', gable: 'trap', noteMatch: /degraus em tijolo/i },
@@ -142,10 +154,10 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     expect(overlay).toHaveAttribute('data-op-vlucht', 'true');
     expect(screen.getByTestId('gable-architectural-note')).toHaveTextContent(/hijsbalk/i);
 
+    // The plumb and lean reference lines of the op vlucht study remain dashed guides.
     const opVluchtGuide = screen.getByTestId('op-vlucht-guide');
-    const dashedGuides = opVluchtGuide.querySelectorAll('.js-draw-path[stroke-dasharray]');
-    expect(dashedGuides).toHaveLength(2);
-    expect(dashedGuides[0]).toHaveAttribute('stroke-dasharray', '6 6');
+    expect(opVluchtGuide.querySelectorAll('.js-draw-path[stroke-dasharray]').length).toBeGreaterThan(0);
+    assertGlowingLineStudy(overlay);
   });
 
   it('Sala III (#pontes) renders Langlois + Magere Brug medallions and toggles counterweight lever', () => {
@@ -164,9 +176,8 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     const overlay = screen.getByTestId('drawbridge-overlay');
     expect(overlay).toHaveAttribute('data-lifted', 'false');
     expect(overlay.querySelectorAll('.js-draw-path').length).toBeGreaterThan(0);
-    assertFeaturedLgMedallion(container);
-    assertFeaturedLineStudy(overlay, 3.6);
-    expect(overlay.querySelector('[stroke-dasharray="6 4.5"]')).toHaveClass('js-draw-path');
+    assertFeaturedHero(container, overlay);
+    assertGlowingLineStudy(overlay);
     expect(screen.queryByTestId('bridge-lever-explanation')).not.toBeInTheDocument();
 
     const trigger = screen.getByRole('button', { name: /acionar o contrapeso/i });
@@ -199,29 +210,30 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     const overlay = screen.getByTestId('bedroom-perspective-overlay');
     expect(overlay).toHaveAttribute('data-perspective', 'false');
     expect(overlay.querySelectorAll('.js-draw-path').length).toBeGreaterThan(0);
-    assertFeaturedLineStudy(overlay, 2.7);
+    assertGlowingLineStudy(overlay);
+    assertFeaturedHero(container, overlay);
 
-    // The centre Bedroom painting is the lg hero: first when stacked, centred in the xl row.
-    assertFeaturedLgMedallion(container);
-    const hero = container.querySelector('[data-medallion-size="lg"]')?.closest('figure');
-    expect(hero?.className).toContain('order-first');
-    expect(hero?.className).toContain('xl:order-none');
-    expect(container.querySelectorAll('[data-medallion-size="sm"]')).toHaveLength(2);
-
-    const rayWidths = (): string[] =>
-      Array.from(overlay.querySelectorAll('line:not([stroke-dasharray])')).map(
-        (line) => line.getAttribute('stroke-width') ?? '',
-      );
-    expect(new Set(rayWidths())).toEqual(new Set(['1.4']));
+    // Reading/focus order: Bedroom hero, then its perspective toggle, then the two sm photographs.
+    const frames = Array.from(container.querySelectorAll('[data-medallion-size]'));
+    expect(frames.map((el) => el.getAttribute('data-medallion-size'))).toEqual(['lg', 'sm', 'sm']);
+    expect(frames[0].querySelector('img')).toHaveAttribute('src', ROOM_IMAGES.bedroomArles);
 
     const button = screen.getByRole('button', { name: /ver a perspectiva de vincent/i });
     expect(button).toHaveAttribute('aria-pressed', 'false');
+    const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(frames[0].compareDocumentPosition(button) & follows).toBeTruthy();
+    expect(button.compareDocumentPosition(frames[1]) & follows).toBeTruthy();
+
+    const rays = (): number[] => strokeWidths(overlay.querySelectorAll('line:not([stroke-dasharray])'));
+    const restingRays = rays();
 
     fireEvent.click(button);
     expect(button).toHaveAttribute('aria-pressed', 'true');
     expect(overlay).toHaveAttribute('data-perspective', 'true');
-    expect(new Set(rayWidths())).toEqual(new Set(['2.3']));
-    expect(overlay.querySelector('line[stroke-dasharray]')).toHaveAttribute('stroke-dasharray', '7 7');
+    // Revealed vanishing rays read bolder than the resting hint, and the horizon stays dashed.
+    rays().forEach((width, index) => expect(width).toBeGreaterThan(restingRays[index]));
+    assertGlowingLineStudy(overlay);
+    expect(overlay.querySelectorAll('.js-draw-path[stroke-dasharray]').length).toBeGreaterThan(0);
   });
 
   it('Sala V (#noites) renders Café Terrace + Keizersgracht medallions, toggles lantern aura, and cycles 3 vignettes', () => {

@@ -95,30 +95,34 @@ export function JourneyOrbitalSvg({ animated = true }: JourneyOrbitalSvgProps): 
       aria-label="Travessia: Brasil, início de fevereiro, Amsterdam · nossa casa"
       data-testid="journey-orbital-svg"
       data-animated={animated ? 'true' : 'false'}
-      className="golden-line-glow h-auto w-full overflow-visible"
+      className="h-auto w-full overflow-visible"
     >
-      <g strokeLinecap="round" style={{ fill: 'none', stroke: GOLD }}>
-        {/* Faint concentric orbits echoing the Starry Night swirls */}
-        <ellipse cx="280" cy="150" rx="250" ry="96" strokeOpacity="0.2" strokeWidth="1.5" />
-        <ellipse cx="280" cy="150" rx="196" ry="70" strokeOpacity="0.14" strokeWidth="1.5" strokeDasharray="3 8" />
+      {/* Static layer: the glow filter is rasterised once, never per animation frame. */}
+      <g className="golden-line-glow" data-testid="journey-glow-layer">
+        <g strokeLinecap="round" style={{ fill: 'none', stroke: GOLD }}>
+          {/* Faint concentric orbits echoing the Starry Night swirls */}
+          <ellipse cx="280" cy="150" rx="250" ry="96" strokeOpacity="0.2" strokeWidth="1.5" />
+          <ellipse cx="280" cy="150" rx="196" ry="70" strokeOpacity="0.14" strokeWidth="1.5" strokeDasharray="3 8" />
 
-        {/* The crossing itself */}
-        <path d={ORBIT_PATH} strokeWidth="3" strokeOpacity="1" className="js-draw-path" />
-        <path
-          d={ORBIT_PATH}
-          style={{ stroke: AMBER }}
-          strokeWidth="1.7"
-          strokeOpacity="0.72"
-          strokeDasharray="4.5 9"
-          transform="translate(0 7)"
-          className="js-draw-path"
-        />
+          {/* The crossing itself */}
+          <path d={ORBIT_PATH} strokeWidth="3" strokeOpacity="1" className="js-draw-path" />
+          <path
+            d={ORBIT_PATH}
+            style={{ stroke: AMBER }}
+            strokeWidth="1.7"
+            strokeOpacity="0.72"
+            strokeDasharray="4.5 9"
+            transform="translate(0 7)"
+            className="js-draw-path"
+          />
+        </g>
+
+        {JOURNEY_NODES.map((node) => (
+          <JourneyNodeMark key={node.label} node={node} />
+        ))}
       </g>
 
-      {JOURNEY_NODES.map((node) => (
-        <JourneyNodeMark key={node.label} node={node} />
-      ))}
-
+      {/* Kept outside the filtered layer so its endless motion never re-blurs the diagram. */}
       <TravellingStar animated={animated} />
     </svg>
   );

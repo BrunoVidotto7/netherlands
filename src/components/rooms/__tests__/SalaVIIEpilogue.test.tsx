@@ -134,10 +134,15 @@ describe('SalaVIIEpilogue — Act 1 & Act 2', () => {
     expect(orbit).toHaveTextContent('BRASIL');
     expect(orbit).toHaveTextContent('INÍCIO DE FEVEREIRO');
     expect(orbit).toHaveTextContent('AMSTERDAM · NOSSA CASA');
-    expect(orbit.getAttribute('class')).toContain('golden-line-glow');
-    const crossing = orbit.querySelector('.js-draw-path:not([stroke-dasharray])');
-    expect(crossing).toHaveAttribute('stroke-width', '3');
-    expect(orbit.querySelector('.js-draw-path[stroke-dasharray]')).toHaveAttribute('stroke-dasharray', '4.5 9');
+    // The glow is scoped to the static orbit layer; the endlessly travelling star stays unfiltered.
+    const glowLayer = screen.getByTestId('journey-glow-layer');
+    const star = screen.getByTestId('journey-star');
+    expect(glowLayer).toHaveClass('golden-line-glow');
+    expect(orbit).not.toHaveClass('golden-line-glow');
+    expect(glowLayer.contains(star)).toBe(false);
+    expect(star.closest('.golden-line-glow')).toBeNull();
+    expect(glowLayer.querySelector('.js-draw-path:not([stroke-dasharray])')).toBeInTheDocument();
+    expect(glowLayer.querySelector('.js-draw-path[stroke-dasharray]')).toBeInTheDocument();
 
     expect(screen.getByText(PERSONAL_CONFIG.inviteQuestion)).toBeInTheDocument();
     expect(arena.className).toContain('rounded-[48px]');

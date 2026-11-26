@@ -17,6 +17,8 @@ const TRANSITION = 'transform 680ms cubic-bezier(0.22, 1, 0.36, 1)';
  * linkage, animating the counterweight `balans`, pull chains, and `val` deck.
  */
 export function DrawbridgeOverlay({ lifted }: DrawbridgeOverlayProps): JSX.Element {
+  // The glow stays on the whole drawing so deck and lever keep their halo; it is
+  // only re-rasterised during the one-shot 680ms lift transition, never in a loop.
   const rotation = lifted ? `rotate(${LIFT_DEG}deg)` : 'rotate(0deg)';
   const chainShift = lifted ? `translate(${CHAIN_DX}px, ${CHAIN_DY}px)` : 'translate(0px, 0px)';
   const transition = prefersReducedMotion() ? 'none' : TRANSITION;
