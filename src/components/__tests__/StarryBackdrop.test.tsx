@@ -447,4 +447,104 @@ describe('StarryBackdrop', () => {
     expect(fallbackImg?.style.display).toBe('block');
     expect(errOnFlowReady).toHaveBeenCalledTimes(1);
   });
+
+  it('does not start rAF before image loads and never restarts rAF when props change after fallback', async () => {
+    const healthyGl = createMockWebGLContext({ compileOk: true });
+    const mock2d = createMock2DContext();
+    const onFlowReady = vi.fn();
+
+    let manualImg: MockImageRecord | null = null;
+    class ManualMockImage implements MockImageRecord {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      naturalWidth = 1280;
+      naturalHeight = 1014;
+      src = '';
+      constructor() {
+        manualImg = this;
+      }
+    }
+    globalThis.Image = ManualMockImage as unknown as typeof Image;
+
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockImplementation((contextId: string) => {
+      if (contextId === 'webgl') {
+        return healthyGl;
+      }
+      if (contextId === '2d') {
+        return mock2d;
+      }
+      return null;
+    }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+    let nextRafId = 1;
+    const requestRafSpy = vi.fn(() => {
+      const id = nextRafId;
+      nextRafId += 1;
+      return id;
+    });
+    const cancelRafSpy = vi.fn();
+    window.requestAnimationFrame = requestRafSpy;
+    window.cancelAnimationFrame = cancelRafSpy;
+
+    const { container, rerender } = render(
+      <StarryBackdrop
+        scrollDim={0}
+        almondTint={0}
+        paused={false}
+        showFlowLines={false}
+        onFlowReady={onFlowReady}
+      />,
+    );
+
+    // Before image loads, rAF must not start prematurely
+    expect(requestRafSpy).not.toHaveBeenCalled();
+
+    // Even a prop change before image loads must not start rAF
+    rerender(
+      <StarryBackdrop
+        scrollDim={0.1}
+        almondTint={0}
+        paused={false}
+        showFlowLines={true}
+        onFlowReady={onFlowReady}
+      />,
+    );
+    expect(requestRafSpy).not.toHaveBeenCalled();
+
+    // Finish loading image -> rAF starts once
+    act(() => {
+      manualImg?.onload?.();
+    });
+    expect(onFlowReady).toHaveBeenCalledTimes(1);
+    expect(requestRafSpy).toHaveBeenCalledTimes(1);
+
+    // Trigger WebGL context loss fallback
+    const glCanvas = container.querySelector('#starry-gl') as HTMLCanvasElement;
+    act(() => {
+      glCanvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+    });
+    expect(cancelRafSpy).toHaveBeenCalled();
+    const callsAtFallback = requestRafSpy.mock.calls.length;
+
+    // Updating scrollDim / almondTint / showFlowLines while paused=false must NOT restart rAF
+    rerender(
+      <StarryBackdrop
+        scrollDim={0.54}
+        almondTint={0.85}
+        paused={false}
+        showFlowLines={false}
+        onFlowReady={onFlowReady}
+      />,
+    );
+    rerender(
+      <StarryBackdrop
+        scrollDim={0.62}
+        almondTint={0}
+        paused={false}
+        showFlowLines={true}
+        onFlowReady={onFlowReady}
+      />,
+    );
+    expect(requestRafSpy.mock.calls.length).toBe(callsAtFallback);
+  });
 });

@@ -234,42 +234,63 @@ function collectUniformLocations(
   };
 }
 
-/**
- * Compiles the Starry Night streamline advection shader, uploads the painting
- * and Structure Tensor textures, and returns disposable WebGL resource handles.
- */
-export function initStarryWebGL(
-  gl: WebGLRenderingContext,
-  img: HTMLImageElement,
-  flowData: FlowFieldResult,
-  texW: number,
-  texH: number,
-): StarryGLResources | null {
+interface CompiledShaderProgram {
+  readonly program: WebGLProgram;
+  readonly vertexShader: WebGLShader;
+  readonly fragmentShader: WebGLShader;
+}
+
+interface GpuQuadAndTextures {
+  readonly buffer: WebGLBuffer;
+  readonly paintTexture: WebGLTexture;
+  readonly flowTexture: WebGLTexture;
+}
+
+function createShaderProgram(gl: WebGLRenderingContext): CompiledShaderProgram | null {
   const vertexShader = compileShader(gl, gl.VERTEX_SHADER, STARRY_VERT_SRC);
-  const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, STARRY_FRAG_SRC);
-  if (!vertexShader || !fragmentShader) {
-    if (vertexShader) gl.deleteShader(vertexShader);
-    if (fragmentShader) gl.deleteShader(fragmentShader);
+  if (!vertexShader) {
     return null;
   }
-
+  const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, STARRY_FRAG_SRC);
+  if (!fragmentShader) {
+    gl.deleteShader(vertexShader);
+    return null;
+  }
   const program = linkProgram(gl, vertexShader, fragmentShader);
   if (!program) {
     gl.deleteShader(vertexShader);
     gl.deleteShader(fragmentShader);
     return null;
   }
+  return { program, vertexShader, fragmentShader };
+}
 
+function deleteShaderProgram(
+  gl: WebGLRenderingContext,
+  compiled: CompiledShaderProgram,
+): void {
+  gl.deleteProgram(compiled.program);
+  gl.deleteShader(compiled.vertexShader);
+  gl.deleteShader(compiled.fragmentShader);
+}
+
+function allocateQuadAndTextures(
+  gl: WebGLRenderingContext,
+  program: WebGLProgram,
+): GpuQuadAndTextures | null {
   const buffer = gl.createBuffer();
+  if (!buffer) {
+    return null;
+  }
   const paintTexture = createConfiguredTexture(gl, gl.TEXTURE0);
+  if (!paintTexture) {
+    gl.deleteBuffer(buffer);
+    return null;
+  }
   const flowTexture = createConfiguredTexture(gl, gl.TEXTURE1);
-  if (!buffer || !paintTexture || !flowTexture) {
-    if (buffer) gl.deleteBuffer(buffer);
-    if (paintTexture) gl.deleteTexture(paintTexture);
-    if (flowTexture) gl.deleteTexture(flowTexture);
-    gl.deleteProgram(program);
-    gl.deleteShader(vertexShader);
-    gl.deleteShader(fragmentShader);
+  if (!flowTexture) {
+    gl.deleteTexture(paintTexture);
+    gl.deleteBuffer(buffer);
     return null;
   }
 
@@ -282,7 +303,16 @@ export function initStarryWebGL(
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
   }
+  return { buffer, paintTexture, flowTexture };
+}
 
+function uploadBackdropTextures(
+  gl: WebGLRenderingContext,
+  paintTexture: WebGLTexture,
+  flowTexture: WebGLTexture,
+  img: HTMLImageElement,
+  flowData: FlowFieldResult,
+): void {
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, paintTexture);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -302,28 +332,51 @@ export function initStarryWebGL(
     gl.UNSIGNED_BYTE,
     flowData.rgba,
   );
+}
 
-  const uniforms = collectUniformLocations(gl, program);
+/**
+ * Compiles the Starry Night streamline advection shader, uploads the painting
+ * and Structure Tensor textures, and returns disposable WebGL resource handles.
+ */
+export function initStarryWebGL(
+  gl: WebGLRenderingContext,
+  img: HTMLImageElement,
+  flowData: FlowFieldResult,
+  texW: number,
+  texH: number,
+): StarryGLResources | null {
+  const compiled = createShaderProgram(gl);
+  if (!compiled) {
+    return null;
+  }
+
+  const gpuObjects = allocateQuadAndTextures(gl, compiled.program);
+  if (!gpuObjects) {
+    deleteShaderProgram(gl, compiled);
+    return null;
+  }
+
+  uploadBackdropTextures(gl, gpuObjects.paintTexture, gpuObjects.flowTexture, img, flowData);
+
+  const uniforms = collectUniformLocations(gl, compiled.program);
   const safeTexW = Math.max(1, texW || 1280);
   const safeTexH = Math.max(1, texH || 1014);
 
   return {
-    program,
-    vertexShader,
-    fragmentShader,
-    buffer,
-    paintTexture,
-    flowTexture,
+    program: compiled.program,
+    vertexShader: compiled.vertexShader,
+    fragmentShader: compiled.fragmentShader,
+    buffer: gpuObjects.buffer,
+    paintTexture: gpuObjects.paintTexture,
+    flowTexture: gpuObjects.flowTexture,
     uniforms,
     texW: safeTexW,
     texH: safeTexH,
     dispose: () => {
-      gl.deleteTexture(paintTexture);
-      gl.deleteTexture(flowTexture);
-      gl.deleteBuffer(buffer);
-      gl.deleteProgram(program);
-      gl.deleteShader(vertexShader);
-      gl.deleteShader(fragmentShader);
+      gl.deleteTexture(gpuObjects.paintTexture);
+      gl.deleteTexture(gpuObjects.flowTexture);
+      gl.deleteBuffer(gpuObjects.buffer);
+      deleteShaderProgram(gl, compiled);
     },
   };
 }

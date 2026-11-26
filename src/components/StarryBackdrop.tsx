@@ -77,6 +77,7 @@ interface BackdropEngine {
   currentScrollDim: number;
   currentAlmondTint: number;
   ready: boolean;
+  failed: boolean;
   disposed: boolean;
   rafId: number | null;
   lastFrameMs: number | null;
@@ -593,13 +594,25 @@ function stopLoop(engine: BackdropEngine): void {
   engine.lastFrameMs = null;
 }
 
+function canRunLoop(
+  engine: BackdropEngine,
+  livePropsRef: MutableRefObject<LiveBackdropProps>,
+): boolean {
+  return (
+    !engine.disposed &&
+    !engine.failed &&
+    engine.ready &&
+    !livePropsRef.current.paused
+  );
+}
+
 function createLoopControls(
   engine: BackdropEngine,
   livePropsRef: MutableRefObject<LiveBackdropProps>,
 ): LoopControls {
   const tick = (nowMs: number) => {
     engine.rafId = null;
-    if (engine.disposed || livePropsRef.current.paused) {
+    if (!canRunLoop(engine, livePropsRef)) {
       engine.lastFrameMs = null;
       return;
     }
@@ -613,7 +626,7 @@ function createLoopControls(
   return {
     stop: () => stopLoop(engine),
     start: () => {
-      if (engine.disposed || livePropsRef.current.paused || engine.rafId !== null) {
+      if (!canRunLoop(engine, livePropsRef) || engine.rafId !== null) {
         return;
       }
       engine.lastFrameMs = null;
@@ -708,6 +721,151 @@ function initializeEngineFromImage(
   }
 }
 
+function createReadyNotifier(
+  onFlowReadyRef: MutableRefObject<(() => void) | undefined>,
+): () => void {
+  let readyNotified = false;
+  return () => {
+    if (readyNotified) {
+      return;
+    }
+    readyNotified = true;
+    onFlowReadyRef.current?.();
+  };
+}
+
+function createBackdropEngine(
+  gl: WebGLRenderingContext,
+  glCanvas: HTMLCanvasElement,
+  brushCanvas: HTMLCanvasElement,
+  livePropsRef: MutableRefObject<LiveBackdropProps>,
+): BackdropEngine {
+  return {
+    gl,
+    glCanvas,
+    brushCanvas,
+    brushCtx: brushCanvas.getContext('2d'),
+    resources: null,
+    flowData: null,
+    strokes: [],
+    streamlines: [],
+    pointer: { x: 0.5, y: 0.36, active: 0, targetActive: 0 },
+    simTimeSec: 0,
+    currentScrollDim: clamp01(livePropsRef.current.scrollDim),
+    currentAlmondTint: clamp01(livePropsRef.current.almondTint),
+    ready: false,
+    failed: false,
+    disposed: false,
+    rafId: null,
+    lastFrameMs: null,
+  };
+}
+
+function createFallbackActivator(
+  engine: BackdropEngine,
+  controls: LoopControls,
+  setWebglFailed: (failed: boolean) => void,
+  notifyReadyOnce: () => void,
+): () => void {
+  return () => {
+    if (engine.disposed) {
+      return;
+    }
+    engine.failed = true;
+    engine.ready = false;
+    controls.stop();
+    setWebglFailed(true);
+    notifyReadyOnce();
+  };
+}
+
+function cleanupStarryEngine(
+  engine: BackdropEngine,
+  img: HTMLImageElement,
+  detachListeners: () => void,
+  loopControlsRef: MutableRefObject<LoopControls | null>,
+): void {
+  engine.disposed = true;
+  stopLoop(engine);
+  img.onload = null;
+  img.onerror = null;
+  detachListeners();
+  engine.resources?.dispose();
+  engine.resources = null;
+  loopControlsRef.current = null;
+}
+
+function mountStarryEngine(
+  glCanvas: HTMLCanvasElement,
+  brushCanvas: HTMLCanvasElement,
+  livePropsRef: MutableRefObject<LiveBackdropProps>,
+  onFlowReadyRef: MutableRefObject<(() => void) | undefined>,
+  loopControlsRef: MutableRefObject<LoopControls | null>,
+  setWebglFailed: (failed: boolean) => void,
+): () => void {
+  const notifyReadyOnce = createReadyNotifier(onFlowReadyRef);
+  const gl = glCanvas.getContext('webgl', {
+    alpha: false,
+    antialias: true,
+    powerPreference: 'high-performance',
+  });
+
+  if (!gl) {
+    setWebglFailed(true);
+    notifyReadyOnce();
+    return () => {};
+  }
+
+  const engine = createBackdropEngine(gl, glCanvas, brushCanvas, livePropsRef);
+  const controls = createLoopControls(engine, livePropsRef);
+  loopControlsRef.current = controls;
+
+  const activateFallback = createFallbackActivator(
+    engine,
+    controls,
+    setWebglFailed,
+    notifyReadyOnce,
+  );
+  const detachListeners = attachBackdropListeners(
+    engine,
+    livePropsRef,
+    controls,
+    activateFallback,
+  );
+  syncCanvasDimensions(gl, glCanvas, brushCanvas, engine.brushCtx);
+
+  const img = new Image();
+  img.onload = () => {
+    initializeEngineFromImage(
+      engine,
+      img,
+      livePropsRef,
+      controls,
+      activateFallback,
+      notifyReadyOnce,
+    );
+  };
+  img.onerror = activateFallback;
+  img.src = ROOM_IMAGES.starryNight;
+
+  return () => cleanupStarryEngine(engine, img, detachListeners, loopControlsRef);
+}
+
+function syncLoopWithPausedProp(
+  controls: LoopControls | null,
+  paused: boolean,
+): void {
+  if (!controls) {
+    return;
+  }
+  if (paused) {
+    controls.stop();
+    controls.drawStatic();
+    return;
+  }
+  controls.start();
+}
+
 /**
  * Full-viewport fixed dual-layer Starry Night backdrop combining a WebGL 1
  * Structure Tensor streamline shader with an aligned Canvas 2D impasto layer.
@@ -741,112 +899,28 @@ export function StarryBackdrop({
     const glCanvas = glCanvasRef.current;
     const brushCanvas = brushCanvasRef.current;
     if (!glCanvas || !brushCanvas) {
-      return;
+      return undefined;
     }
-
-    let readyNotified = false;
-    const notifyReadyOnce = () => {
-      if (!readyNotified) {
-        readyNotified = true;
-        onFlowReadyRef.current?.();
-      }
-    };
-
-    const gl = glCanvas.getContext('webgl', {
-      alpha: false,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
-
-    if (!gl) {
-      setWebglFailed(true);
-      notifyReadyOnce();
-      return;
-    }
-
-    const brushCtx = brushCanvas.getContext('2d');
-    const engine: BackdropEngine = {
-      gl,
+    return mountStarryEngine(
       glCanvas,
       brushCanvas,
-      brushCtx,
-      resources: null,
-      flowData: null,
-      strokes: [],
-      streamlines: [],
-      pointer: { x: 0.5, y: 0.36, active: 0, targetActive: 0 },
-      simTimeSec: 0,
-      currentScrollDim: clamp01(livePropsRef.current.scrollDim),
-      currentAlmondTint: clamp01(livePropsRef.current.almondTint),
-      ready: false,
-      disposed: false,
-      rafId: null,
-      lastFrameMs: null,
-    };
-
-    const controls = createLoopControls(engine, livePropsRef);
-    loopControlsRef.current = controls;
-
-    const activateFallback = () => {
-      if (engine.disposed) {
-        return;
-      }
-      controls.stop();
-      engine.ready = false;
-      setWebglFailed(true);
-      notifyReadyOnce();
-    };
-
-    const detachListeners = attachBackdropListeners(
-      engine,
       livePropsRef,
-      controls,
-      activateFallback,
+      onFlowReadyRef,
+      loopControlsRef,
+      setWebglFailed,
     );
-    syncCanvasDimensions(gl, glCanvas, brushCanvas, brushCtx);
-
-    const img = new Image();
-    img.onload = () => {
-      initializeEngineFromImage(
-        engine,
-        img,
-        livePropsRef,
-        controls,
-        activateFallback,
-        notifyReadyOnce,
-      );
-    };
-    img.onerror = activateFallback;
-    img.src = ROOM_IMAGES.starryNight;
-
-    if (!livePropsRef.current.paused) {
-      controls.start();
-    }
-
-    return () => {
-      engine.disposed = true;
-      controls.stop();
-      img.onload = null;
-      img.onerror = null;
-      detachListeners();
-      engine.resources?.dispose();
-      engine.resources = null;
-      loopControlsRef.current = null;
-    };
   }, []);
 
   useEffect(() => {
-    const controls = loopControlsRef.current;
-    if (!controls) {
-      return;
-    }
-    if (paused) {
-      controls.stop();
-      controls.drawStatic();
-      return;
-    }
-    controls.start();
+    syncLoopWithPausedProp(loopControlsRef.current, paused);
   }, [paused, scrollDim, almondTint, showFlowLines]);
+
+  const canvasDisplay = webglFailed ? 'none' : 'block';
+  const fallbackDisplay = webglFailed ? 'block' : 'none';
+  const veilColor =
+    almondTint > 0.1
+      ? 'var(--color-almond-tint, #1d4956)'
+      : 'var(--color-midnight, #081020)';
 
   return (
     <div
@@ -865,23 +939,20 @@ export function StarryBackdrop({
         id="starry-gl"
         ref={glCanvasRef}
         className="absolute inset-0 block h-full w-full"
-        style={{ display: webglFailed ? 'none' : 'block' }}
+        style={{ display: canvasDisplay }}
       />
       <img
         id="starry-fallback"
         src={ROOM_IMAGES.starryNight}
         alt=""
         className="absolute inset-0 h-full w-full object-cover"
-        style={{ display: webglFailed ? 'block' : 'none' }}
+        style={{ display: fallbackDisplay }}
       />
       {webglFailed && (
         <div
           className="pointer-events-none absolute inset-0"
           style={{
-            backgroundColor:
-              almondTint > 0.1
-                ? 'var(--color-almond-tint, #1d4956)'
-                : 'var(--color-midnight, #081020)',
+            backgroundColor: veilColor,
             opacity: clamp01(scrollDim),
           }}
         />
@@ -890,7 +961,7 @@ export function StarryBackdrop({
         id="brush-overlay"
         ref={brushCanvasRef}
         className="pointer-events-none absolute inset-0 block h-full w-full"
-        style={{ display: webglFailed ? 'none' : 'block' }}
+        style={{ display: canvasDisplay }}
       />
     </div>
   );
