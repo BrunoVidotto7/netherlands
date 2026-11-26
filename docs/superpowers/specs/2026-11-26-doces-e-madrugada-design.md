@@ -109,6 +109,8 @@ Comportamento desejado:
   - Traços com `.golden-line-glow` no grupo estático (sem filtro em elementos animados, regra já estabelecida).
 - **Tom da prosa:** cotidiano a dois, cheiro de caramelo, frio lá fora. Português, mesma voz das demais salas.
 
+> **Atualização (26/11, pedido do Bruno):** a sala virou **Comidas de Amsterdam** (`#comidas`, navegação "Comidas"). O oliebol saiu; entraram a **batata frita com parmesão e maionese de trufa** (estilo Fabel Friet). O crookie chegou a entrar, mas saiu a pedido do Bruno. São cinco itens: Stroopwafel, Poffertjes, Appeltaart, Tompouce, Batata frita. Todas as fotos foram trocadas, menos a do tompouce; Bruno autorizou fotos com direitos reservados sem marca d'água, porque o site é privado e offline. Fontes em `public/images/sources.json`.
+
 ### 5.3 Sala VII · Depois da Meia-Noite (`#madrugada`)
 
 - **Título** (proposta): *Depois da Meia-Noite*.

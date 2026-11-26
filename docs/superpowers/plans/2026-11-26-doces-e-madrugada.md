@@ -448,6 +448,8 @@ git commit -m "feat: add Sala V Doces with five golden sweet studies" -m "Co-Aut
 
 ---
 
+> **Update (2026-11-26, Bruno's request):** Task 3 shipped as **Sala V · Comidas de Amsterdam** (`#comidas`). Names: `foods.ts` (`FoodType`, `FOOD_CATALOG`), `SalaComidas`, `FoodStudyOverlay`, image keys `food*` and files `food-*.webp`, log event `food_selection`. Five items: stroopwafel, poffertjes, appeltaart, tompouce, friet (fries with parmesan and truffle mayo); oliebollen and crookie removed. `ALL_PRELOAD_IMAGES` has 20 entries. Later tasks that say `doces`, "sweets" or "five" refer to this room.
+
 ### Task 4: Sala VII · Depois da Meia-Noite (`#madrugada`) with the Silent Golden Techno Pulse
 
 **Files:**

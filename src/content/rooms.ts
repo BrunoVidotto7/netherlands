@@ -10,11 +10,11 @@ export type RoomImageKey =
   | 'amsterdamJordaanBrick'
   | 'amsterdamHetSchip'
   | 'stillLifeApples'
-  | 'sweetStroopwafel'
-  | 'sweetPoffertjes'
-  | 'sweetAppeltaart'
-  | 'sweetOliebollen'
-  | 'sweetTompouce'
+  | 'foodStroopwafel'
+  | 'foodPoffertjes'
+  | 'foodAppeltaart'
+  | 'foodTompouce'
+  | 'foodFriet'
   | 'cafeTerrace'
   | 'amsterdamKeizersgrachtNight'
   | 'nightCafe'
@@ -32,11 +32,11 @@ export const ROOM_IMAGES: Record<RoomImageKey, string> = {
   amsterdamJordaanBrick: '/images/amsterdam-jordaan-brick.webp',
   amsterdamHetSchip: '/images/amsterdam-het-schip.webp',
   stillLifeApples: '/images/still-life-apples.webp',
-  sweetStroopwafel: '/images/sweet-stroopwafel.webp',
-  sweetPoffertjes: '/images/sweet-poffertjes.webp',
-  sweetAppeltaart: '/images/sweet-appeltaart.webp',
-  sweetOliebollen: '/images/sweet-oliebollen.webp',
-  sweetTompouce: '/images/sweet-tompouce.webp',
+  foodStroopwafel: '/images/food-stroopwafel.webp',
+  foodPoffertjes: '/images/food-poffertjes.webp',
+  foodAppeltaart: '/images/food-appeltaart.webp',
+  foodTompouce: '/images/food-tompouce.webp',
+  foodFriet: '/images/food-friet.webp',
   cafeTerrace: '/images/cafe-terrace.webp',
   amsterdamKeizersgrachtNight: '/images/amsterdam-keizersgracht-night.webp',
   nightCafe: '/images/night-cafe.webp',
@@ -92,6 +92,15 @@ const ROOM_DEFINITIONS = [
     coordinates: '52°22′30″N · 04°52′55″E · JORDAAN & AMSTERDAMSE SCHOOL',
     prose:
       'A tela definitiva d’O Quarto em Arles repousa hoje em Amsterdam: paredes em trapézio suave que parecem abraçar quem entra, em diálogo direto com as janelas altas e a alvenaria calorosa dos bairros da cidade.',
+  },
+  {
+    slug: 'comidas',
+    navName: 'Comidas',
+    title: 'Comidas de Amsterdam',
+    subtitle: 'Maçãs (1887), Van Gogh × as vitrines e barraquinhas da cidade',
+    coordinates: '52°21′21″N · 04°53′37″E · ALBERT CUYPMARKT',
+    prose:
+      'Depois de escolher a casa, a gente aprende o caminho da barraquinha: caramelo quente, maçã com canela, batata frita com parmesão e o frio esperando lá fora. O cotidiano também pode ser uma natureza-morta bonita — com dois garfos.',
   },
   {
     slug: 'noites',

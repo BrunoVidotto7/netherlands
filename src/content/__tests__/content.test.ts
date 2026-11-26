@@ -14,7 +14,7 @@ describe('content configuration and bundled local assets', () => {
 
   it('keeps the approved room order and derives unique numbering from position', () => {
     expect(ROOMS.map((room) => room.slug)).toEqual([
-      'abertura', 'fachadas', 'pontes', 'casa', 'noites', 'fevereiro', 'epilogo',
+      'abertura', 'fachadas', 'pontes', 'casa', 'comidas', 'noites', 'fevereiro', 'epilogo',
     ]);
     ROOMS.forEach((room, index) => {
       expect(room.id).toBe(index + 1);
@@ -71,8 +71,8 @@ describe('content configuration and bundled local assets', () => {
 
   it('bundles square extension images between 1000 and 1600 pixels', () => {
     const keys = [
-      'stillLifeApples', 'nightCafe', 'sweetStroopwafel', 'sweetPoffertjes',
-      'sweetAppeltaart', 'sweetOliebollen', 'sweetTompouce', 'amsterdamNoordNight',
+      'stillLifeApples', 'nightCafe', 'foodStroopwafel', 'foodPoffertjes', 'foodAppeltaart',
+      'foodTompouce', 'foodFriet', 'amsterdamNoordNight',
     ] as const satisfies readonly RoomImageKey[];
     for (const key of keys) {
       const size = readWebpSize(readFileSync(resolve(process.cwd(), 'public', ROOM_IMAGES[key].slice(1))));
