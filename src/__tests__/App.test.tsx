@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ALL_PRELOAD_IMAGES, EPILOGUE_ROOM, ROOMS, getRoom } from '../content/rooms';
+import { FOOD_CATALOG } from '../content/foods';
+import { NIGHT_PHOTOS } from '../content/nightPhotos';
+import { ALL_PRELOAD_IMAGES, EPILOGUE_ROOM, ROOM_IMAGES, ROOMS } from '../content/rooms';
 import type { PreloadOptions } from '../lib/preloader';
 
 type TriggerVars = Record<string, unknown> & { trigger?: unknown };
@@ -95,9 +97,21 @@ vi.mock('../components/rooms/SalaIICanalFacades', async (importOriginal) => {
   return { SalaIICanalFacades: vi.fn(actual.SalaIICanalFacades) };
 });
 
+vi.mock('../components/rooms/SalaComidas', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../components/rooms/SalaComidas')>();
+  return { SalaComidas: vi.fn(actual.SalaComidas) };
+});
+
+vi.mock('../components/rooms/SalaMadrugada', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../components/rooms/SalaMadrugada')>();
+  return { SalaMadrugada: vi.fn(actual.SalaMadrugada) };
+});
+
 import { App } from '../App';
 import { StarryBackdrop, type StarryBackdropProps } from '../components/StarryBackdrop';
 import { SalaIICanalFacades } from '../components/rooms/SalaIICanalFacades';
+import { SalaComidas } from '../components/rooms/SalaComidas';
+import { SalaMadrugada } from '../components/rooms/SalaMadrugada';
 
 const { StarryBackdrop: actualStarryBackdrop } = await vi.importActual<
   typeof import('../components/StarryBackdrop')
@@ -249,7 +263,7 @@ describe('App orchestration', () => {
     await expect(options.extraTask).resolves.toBeUndefined();
   });
 
-  it('lifts inert and reveals chrome plus all seven rooms once preloading settles', async () => {
+  it('lifts inert and reveals chrome plus all nine rooms once preloading settles', async () => {
     const { container } = await renderReadyApp();
 
     expect(screen.queryByRole('status', { name: /Preparando a exposição/i })).not.toBeInTheDocument();
@@ -295,8 +309,20 @@ describe('App orchestration', () => {
     expect(mocks.preloadAssets).toHaveBeenCalled();
   });
 
-  it('gives every room a unique heading wired to its section', async () => {
+  it('mounts the nine approved rooms in order', async () => {
     const { container } = await renderReadyApp();
+    const ids = Array.from(container.querySelectorAll('main > section'), (section) => section.id);
+    expect(ids).toEqual(['abertura', 'fachadas', 'pontes', 'casa', 'comidas', 'noites', 'madrugada', 'fevereiro', 'epilogo']);
+    expect(screen.getByText('SALA I / IX')).toBeInTheDocument();
+  });
+
+  it('keeps every room heading id unique and wired to its own section', async () => {
+    const { container } = await renderReadyApp();
+    expect(container.querySelectorAll('main > section')).toHaveLength(9);
+    expect(document.getElementById('madrugada')).toHaveAttribute('aria-labelledby', 'sala-vii-heading');
+    expect(document.getElementById('epilogo')).toHaveAttribute('aria-labelledby', 'sala-ix-heading');
+    expect(document.querySelectorAll('#sala-vii-heading')).toHaveLength(1);
+    expect(document.querySelectorAll('#sala-ix-heading')).toHaveLength(1);
     const sections = Array.from(container.querySelectorAll('main > section'));
     const headingIds = sections.map((section) => section.getAttribute('aria-labelledby'));
     expect(new Set(headingIds).size).toBe(ROOMS.length);
@@ -336,9 +362,9 @@ describe('App orchestration', () => {
     expect(backdrop).toHaveAttribute('data-flow-lines', 'true');
   });
 
-  it('keeps dot VII · Epílogo disabled until scroll reaches Sala VI, then stays unlocked', async () => {
+  it('gates dot IX · Epílogo until Fevereiro (VIII), not Madrugada (VII), then stays unlocked', async () => {
     await renderReadyApp();
-    const epilogueDot = screen.getByRole('button', { name: EPILOGUE_ROOM.navLabel });
+    const epilogueDot = screen.getByRole('button', { name: 'IX · Epílogo' });
     expect(epilogueDot).toBeDisabled();
 
     fireEvent.click(epilogueDot);
@@ -347,19 +373,25 @@ describe('App orchestration', () => {
     act(() => {
       (findRoomTrigger('noites')?.onEnter as () => void)();
     });
-    expect(screen.getByText(`SALA ${getRoom('noites').roman} / ${EPILOGUE_ROOM.roman}`)).toBeInTheDocument();
+    expect(screen.getByText('SALA VI / IX')).toBeInTheDocument();
+    expect(epilogueDot).toBeDisabled();
+
+    act(() => {
+      (findRoomTrigger('madrugada')?.onEnter as () => void)();
+    });
+    expect(screen.getByText('SALA VII / IX')).toBeInTheDocument();
     expect(epilogueDot).toBeDisabled();
 
     act(() => {
       (findRoomTrigger('fevereiro')?.onEnter as () => void)();
     });
-    expect(screen.getByText(`SALA ${getRoom('fevereiro').roman} / ${EPILOGUE_ROOM.roman}`)).toBeInTheDocument();
+    expect(screen.getByText('SALA VIII / IX')).toBeInTheDocument();
     expect(epilogueDot).toBeEnabled();
 
     act(() => {
-      (findRoomTrigger('fachadas')?.onEnterBack as () => void)();
+      (findRoomTrigger('comidas')?.onEnterBack as () => void)();
     });
-    expect(screen.getByText(`SALA ${getRoom('fachadas').roman} / ${EPILOGUE_ROOM.roman}`)).toBeInTheDocument();
+    expect(screen.getByText('SALA V / IX')).toBeInTheDocument();
     expect(epilogueDot).toBeEnabled();
 
     fireEvent.click(epilogueDot);
@@ -382,9 +414,24 @@ describe('App orchestration', () => {
     );
   });
 
+  it('preloads every bundled image, new rooms included', async () => {
+    stubMatchMedia(false);
+    mocks.preloadAssets.mockImplementation(() => new Promise(() => {}));
+    render(<App />);
+    const { imageUrls } = mocks.preloadAssets.mock.lastCall![0] as PreloadOptions;
+    const expected = [
+      ROOM_IMAGES.nightCafe, ROOM_IMAGES.stillLifeApples, ROOM_IMAGES.amsterdamRedLightNight,
+      ...FOOD_CATALOG.map((food) => ROOM_IMAGES[food.image]),
+      ...NIGHT_PHOTOS.map((photo) => ROOM_IMAGES[photo.image]),
+    ];
+    expect(imageUrls).toEqual(expect.arrayContaining(expected));
+  });
+
   it('does not re-render the rooms for per-frame progress and backdrop updates', async () => {
     await renderReadyApp();
-    const roomRendersBefore = vi.mocked(SalaIICanalFacades).mock.calls.length;
+    const roomRenders = () => [SalaIICanalFacades, SalaComidas, SalaMadrugada].map((room) => vi.mocked(room).mock.calls.length);
+    const roomRendersBefore = roomRenders();
+    expect(roomRendersBefore.every((count) => count > 0)).toBe(true);
     const onProgress = findProgressTrigger();
     const onOpening = findBackdropTrigger('abertura');
 
@@ -396,7 +443,7 @@ describe('App orchestration', () => {
     }
 
     expect(lastBackdropProps().scrollDim).toBeCloseTo(0.16);
-    expect(vi.mocked(SalaIICanalFacades).mock.calls.length).toBe(roomRendersBefore);
+    expect(roomRenders()).toEqual(roomRendersBefore);
   });
 
   it('quantizes per-frame updates so sub-step scroll jitter does not re-render the backdrop', async () => {
@@ -550,7 +597,7 @@ describe('App orchestration', () => {
     expect(mocks.refresh).toHaveBeenCalledTimes(refreshesBeforeUnmount);
   });
 
-  it('stays symmetric under StrictMode: one live context, no duplicate triggers, dot VII still gated', async () => {
+  it('stays symmetric under StrictMode: one live context, no duplicate triggers, dot IX still gated', async () => {
     stubMatchMedia(false);
     resolvePreloadImmediately();
     const { unmount } = render(
