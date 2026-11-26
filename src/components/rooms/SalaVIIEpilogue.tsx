@@ -37,7 +37,13 @@ const ROOM_VII = ROOMS[6];
 const HEADING_ID = 'sala-vii-heading';
 
 const DEFAULT_ARENA = { width: 320, height: 240 } as const;
+/** Minimum pill size for both "Sim" and "Não" (also applied inline as min-width/height). */
 const DEFAULT_PILL = { width: 106, height: 46 } as const;
+const PILL_HALF_HEIGHT = DEFAULT_PILL.height / 2;
+/** Resting layout: "Sim" centred this far left of the arena centre… */
+const SIM_CENTER_OFFSET_X = 66;
+/** …and "Não"'s left edge this far right of it. */
+const NAO_LEFT_OFFSET_X = 14;
 const ARENA_PADDING = 12;
 const SIM_AVOID_MARGIN = 12;
 const MIN_JUMP_PX = 48;
@@ -48,7 +54,8 @@ const TOUCH_PAIR_WINDOW_MS = 160;
 const TOUCH_MOUSE_SUPPRESS_MS = 800;
 const SIM_GROWTH_PER_DODGE = 0.04;
 const SIM_MAX_SCALE = 1.24;
-const ELASTIC_EASE = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+/** Non-overshooting, so the glide never passes the padding into the rounded edge or "Sim". */
+const GLIDE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 /* ------------------------------------------------------------------ */
 /* Geometry helpers                                                    */
@@ -80,12 +87,12 @@ function computeNextNaoPosition(refs: ArenaRefs, currentNaoPos: Point | null): P
   const naoSize = measurePositiveRect(refs.nao.current) ?? DEFAULT_PILL;
 
   const avoidRect = relativeTo(measurePositiveRect(refs.sim.current), arenaRect, {
-    x: arena.width / 2 - 66 - DEFAULT_PILL.width / 2,
-    y: arena.height / 2 - DEFAULT_PILL.height / 2,
+    x: arena.width / 2 - SIM_CENTER_OFFSET_X - DEFAULT_PILL.width / 2,
+    y: arena.height / 2 - PILL_HALF_HEIGHT,
     ...DEFAULT_PILL,
   });
   const measuredNao = relativeTo(measurePositiveRect(refs.nao.current), arenaRect, {
-    x: arena.width / 2 + 14,
+    x: arena.width / 2 + NAO_LEFT_OFFSET_X,
     y: arena.height / 2 - naoSize.height / 2,
     width: naoSize.width,
     height: naoSize.height,
@@ -147,6 +154,31 @@ function nowMs(): number {
 /* Hooks                                                               */
 /* ------------------------------------------------------------------ */
 
+interface ArenaSize {
+  width: number;
+  height: number;
+}
+
+function readArenaSize(el: HTMLElement | null): ArenaSize | null {
+  const rect = measurePositiveRect(el);
+  return rect ? { width: rect.width, height: rect.height } : null;
+}
+
+function sameSize(a: ArenaSize | null, b: ArenaSize | null): boolean {
+  return a?.width === b?.width && a?.height === b?.height;
+}
+
+/** Subscribes to arena size changes via ResizeObserver, or `window` resize where RO is missing. */
+function observeArenaResize(el: HTMLElement, onResize: () => void): () => void {
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(onResize);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }
+  window.addEventListener('resize', onResize);
+  return () => window.removeEventListener('resize', onResize);
+}
+
 function useRunawayNao() {
   const refs: ArenaRefs = {
     arena: useRef<HTMLDivElement | null>(null),
@@ -154,13 +186,35 @@ function useRunawayNao() {
     nao: useRef<HTMLButtonElement | null>(null),
   };
   const posRef = useRef<Point | null>(null);
+  /** Arena size the current absolute position was computed for. */
+  const sizeRef = useRef<ArenaSize | null>(null);
   const [naoPos, setNaoPos] = useState<Point | null>(null);
   const [dodgeCount, setDodgeCount] = useState(0);
+  const arenaRef = refs.arena;
+
+  useEffect(() => {
+    const arenaEl = arenaRef.current;
+    if (!arenaEl) {
+      return undefined;
+    }
+    // An absolute position computed for another size could sit outside the clipped
+    // arena (rotation, crossing `sm`), so fall back to the CSS resting spot instead.
+    const handleResize = (): void => {
+      if (posRef.current === null || sameSize(sizeRef.current, readArenaSize(arenaEl))) {
+        return;
+      }
+      posRef.current = null;
+      sizeRef.current = null;
+      setNaoPos(null);
+    };
+    return observeArenaResize(arenaEl, handleResize);
+  }, [arenaRef]);
 
   const dodge = (): void => {
     // posRef (not state) so back-to-back events in one frame chain from the latest jump.
     const next = computeNextNaoPosition(refs, posRef.current);
     posRef.current = next;
+    sizeRef.current = readArenaSize(refs.arena.current);
     setNaoPos(next);
     setDodgeCount((count) => count + 1);
   };
@@ -214,16 +268,24 @@ function useDodgeGate(onDodge: () => void) {
   const mouseAllowed = (): boolean => nowMs() - stateRef.current.lastTouchAt > TOUCH_MOUSE_SUPPRESS_MS;
 
   const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>): void => {
-    const isTouch = event.pointerType === 'touch';
-    if (isTouch) {
+    // Touch and stylus (anything but a mouse) may come paired with a `touchstart`.
+    const isTouchLike = event.pointerType !== 'mouse';
+    if (isTouchLike) {
       markTouch();
     }
-    press(isTouch ? 'pointer' : null);
+    press(isTouchLike ? 'pointer' : null);
   };
 
   const onTouchStart = (): void => {
     markTouch();
     press('touch');
+  };
+
+  /** Lifting the finger/stylus restarts the window, so a long press can't leak mouse events. */
+  const onPointerUp = (event: ReactPointerEvent<HTMLButtonElement>): void => {
+    if (event.pointerType !== 'mouse') {
+      markTouch();
+    }
   };
 
   const onPointerCancel = (): void => {
@@ -245,7 +307,16 @@ function useDodgeGate(onDodge: () => void) {
     }
   };
 
-  return { onPointerDown, onTouchStart, onPointerCancel, onClick, onMouseEnter, mouseAllowed };
+  return {
+    onPointerDown,
+    onPointerUp,
+    onTouchStart,
+    onTouchEnd: markTouch,
+    onPointerCancel,
+    onClick,
+    onMouseEnter,
+    mouseAllowed,
+  };
 }
 
 function useFocusOnApproval(accepted: boolean) {
@@ -291,20 +362,26 @@ function RevealIntro({ animated }: { animated: boolean }): JSX.Element {
 /* Act 2 — the Sim / Não arena                                         */
 /* ------------------------------------------------------------------ */
 
+const PILL_MIN_SIZE: CSSProperties = {
+  minWidth: `${DEFAULT_PILL.width}px`,
+  minHeight: `${DEFAULT_PILL.height}px`,
+};
+
 function buildNaoStyle(naoPos: Point | null, reducedMotion: boolean): CSSProperties {
   const transition = reducedMotion
     ? 'none'
-    : `left 340ms ${ELASTIC_EASE}, top 340ms ${ELASTIC_EASE}, border-color 240ms ease, color 240ms ease`;
+    : `left 340ms ${GLIDE_EASE}, top 340ms ${GLIDE_EASE}, border-color 240ms ease, color 240ms ease`;
   const position = naoPos
     ? { left: `${naoPos.x}px`, top: `${naoPos.y}px` }
-    : { left: 'calc(50% + 14px)', top: 'calc(50% - 23px)' };
-  return { ...position, transition };
+    : { left: `calc(50% + ${NAO_LEFT_OFFSET_X}px)`, top: `calc(50% - ${PILL_HALF_HEIGHT}px)` };
+  return { ...position, ...PILL_MIN_SIZE, transition };
 }
 
 function buildSimStyle(dodgeCount: number): CSSProperties {
   const scale = Math.min(SIM_MAX_SCALE, 1 + dodgeCount * SIM_GROWTH_PER_DODGE);
   return {
-    left: 'calc(50% - 66px)',
+    ...PILL_MIN_SIZE,
+    left: `calc(50% - ${SIM_CENTER_OFFSET_X}px)`,
     top: '50%',
     transform: `translate(-50%, -50%) scale(${scale})`,
   };
@@ -350,7 +427,7 @@ function InviteArena({ onAccept }: InviteArenaProps): JSX.Element {
           type="button"
           onClick={onAccept}
           style={buildSimStyle(dodgeCount)}
-          className="btn-pill btn-pill-gold absolute z-10 min-h-[46px] min-w-[106px]"
+          className="btn-pill btn-pill-gold absolute z-10"
         >
           Sim
         </button>
@@ -360,11 +437,13 @@ function InviteArena({ onAccept }: InviteArenaProps): JSX.Element {
           type="button"
           onMouseEnter={gate.onMouseEnter}
           onPointerDown={gate.onPointerDown}
+          onPointerUp={gate.onPointerUp}
           onPointerCancel={gate.onPointerCancel}
           onTouchStart={gate.onTouchStart}
+          onTouchEnd={gate.onTouchEnd}
           onClick={gate.onClick}
           style={buildNaoStyle(naoPos, reducedMotion)}
-          className="btn-pill absolute z-10 min-h-[46px] min-w-[106px] touch-none select-none rounded-full border border-[rgba(245,236,218,0.72)] bg-transparent text-[var(--color-cream)] hover:border-[var(--color-gold)] hover:text-[var(--color-gold)]"
+          className="btn-pill absolute z-10 touch-none select-none rounded-full border border-[rgba(245,236,218,0.72)] bg-transparent text-[var(--color-cream)] hover:border-[var(--color-gold)] hover:text-[var(--color-gold)]"
         >
           Não
         </button>

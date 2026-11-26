@@ -15,6 +15,13 @@ interface JourneyNode {
   readonly accent: string;
 }
 
+/* Palette tokens go through `style` because SVG presentation attributes don't resolve `var()` reliably. */
+const GOLD = 'var(--color-gold)';
+const AMBER = 'var(--color-amber)';
+const HAIRLINE = 'var(--color-hairline)';
+const MIDNIGHT = 'var(--color-midnight)';
+const CREAM = 'var(--color-cream)';
+
 const ORBIT_PATH = 'M 64 176 Q 280 -64 496 176';
 const LABEL_STYLE = {
   fontFamily: 'var(--font-sans)',
@@ -24,7 +31,7 @@ const LABEL_STYLE = {
 } as const;
 
 const JOURNEY_NODES: readonly JourneyNode[] = [
-  { label: 'BRASIL', cx: 64, cy: 176, labelX: 28, labelY: 208, anchor: 'start', accent: '#df8b42' },
+  { label: 'BRASIL', cx: 64, cy: 176, labelX: 28, labelY: 208, anchor: 'start', accent: AMBER },
   {
     label: 'INÍCIO DE FEVEREIRO',
     cx: 280,
@@ -32,7 +39,7 @@ const JOURNEY_NODES: readonly JourneyNode[] = [
     labelX: 280,
     labelY: 30,
     anchor: 'middle',
-    accent: '#f0c259',
+    accent: GOLD,
   },
   {
     label: 'AMSTERDAM · NOSSA CASA',
@@ -41,22 +48,21 @@ const JOURNEY_NODES: readonly JourneyNode[] = [
     labelX: 532,
     labelY: 208,
     anchor: 'end',
-    accent: '#f0c259',
+    accent: GOLD,
   },
 ];
 
 function JourneyNodeMark({ node }: { node: JourneyNode }): JSX.Element {
   return (
     <g>
-      <circle cx={node.cx} cy={node.cy} r="11" fill="none" stroke="rgba(240, 194, 89, 0.28)" strokeWidth="1" />
-      <circle cx={node.cx} cy={node.cy} r="5" fill="#081020" stroke={node.accent} strokeWidth="1.6" />
-      <circle cx={node.cx} cy={node.cy} r="1.8" fill={node.accent} stroke="none" />
+      <circle cx={node.cx} cy={node.cy} r="11" strokeWidth="1" style={{ fill: 'none', stroke: HAIRLINE }} />
+      <circle cx={node.cx} cy={node.cy} r="5" strokeWidth="1.6" style={{ fill: MIDNIGHT, stroke: node.accent }} />
+      <circle cx={node.cx} cy={node.cy} r="1.8" style={{ fill: node.accent, stroke: 'none' }} />
       <text
         x={node.labelX}
         y={node.labelY}
         textAnchor={node.anchor}
-        fill="#f5ecda"
-        style={LABEL_STYLE}
+        style={{ ...LABEL_STYLE, fill: CREAM }}
       >
         {node.label}
       </text>
@@ -64,12 +70,14 @@ function JourneyNodeMark({ node }: { node: JourneyNode }): JSX.Element {
   );
 }
 
+const STAR_STYLE = { fill: GOLD, stroke: 'none' } as const;
+
 function TravellingStar({ animated }: { animated: boolean }): JSX.Element {
   if (!animated) {
-    return <circle cx="280" cy="56" r="3.2" fill="#f0c259" stroke="none" data-testid="journey-star" />;
+    return <circle cx="280" cy="56" r="3.2" style={STAR_STYLE} data-testid="journey-star" />;
   }
   return (
-    <circle r="3.2" fill="#f0c259" stroke="none" data-testid="journey-star">
+    <circle r="3.2" style={STAR_STYLE} data-testid="journey-star">
       <animateMotion dur="7.4s" repeatCount="indefinite" path={ORBIT_PATH} rotate="auto" />
     </circle>
   );
@@ -89,7 +97,7 @@ export function JourneyOrbitalSvg({ animated = true }: JourneyOrbitalSvgProps): 
       data-animated={animated ? 'true' : 'false'}
       className="h-auto w-full overflow-visible"
     >
-      <g fill="none" stroke="#f0c259" strokeLinecap="round">
+      <g strokeLinecap="round" style={{ fill: 'none', stroke: GOLD }}>
         {/* Faint concentric orbits echoing the Starry Night swirls */}
         <ellipse cx="280" cy="150" rx="250" ry="96" strokeOpacity="0.12" strokeWidth="1" />
         <ellipse cx="280" cy="150" rx="196" ry="70" strokeOpacity="0.08" strokeWidth="1" strokeDasharray="2 6" />
@@ -98,7 +106,7 @@ export function JourneyOrbitalSvg({ animated = true }: JourneyOrbitalSvgProps): 
         <path d={ORBIT_PATH} strokeWidth="1.8" strokeOpacity="0.9" className="js-draw-path" />
         <path
           d={ORBIT_PATH}
-          stroke="#df8b42"
+          style={{ stroke: AMBER }}
           strokeWidth="1"
           strokeOpacity="0.5"
           strokeDasharray="3 7"

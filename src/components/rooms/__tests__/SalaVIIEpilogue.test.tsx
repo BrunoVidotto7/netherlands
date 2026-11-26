@@ -1,4 +1,4 @@
-import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PERSONAL_CONFIG } from '../../../content/personal';
 import { ROOMS } from '../../../content/rooms';
@@ -76,10 +76,29 @@ function mockNarrowArenaGeometry(arena: HTMLElement, sim: HTMLElement, nao: HTML
   vi.spyOn(nao, 'getBoundingClientRect').mockReturnValue(domRect(174, 87, 110, 46));
 }
 
-function touchPointerDown(target: HTMLElement): void {
-  const event = createEvent.pointerDown(target, { pointerType: 'touch' });
-  Object.defineProperty(event, 'pointerType', { value: 'touch' });
+function firePointer(
+  kind: 'pointerDown' | 'pointerUp',
+  target: HTMLElement,
+  pointerType: 'touch' | 'pen' | 'mouse',
+): void {
+  const event = createEvent[kind](target, { pointerType });
+  Object.defineProperty(event, 'pointerType', { value: pointerType });
   fireEvent(target, event);
+}
+
+function touchPointerDown(target: HTMLElement): void {
+  firePointer('pointerDown', target, 'touch');
+}
+
+/** Drives the dodge gate's clock (it reads `performance.now()`). */
+function mockClock(startMs = 10_000) {
+  let current = startMs;
+  vi.spyOn(performance, 'now').mockImplementation(() => current);
+  return {
+    advance(ms: number) {
+      current += ms;
+    },
+  };
 }
 
 beforeEach(() => {
@@ -187,9 +206,181 @@ describe('SalaVIIEpilogue — Act 1 & Act 2', () => {
   it('counts a mouse press (pointerdown + click) as one dodge', () => {
     const { arena, nao } = renderEpilogue();
 
-    fireEvent.pointerDown(nao);
+    firePointer('pointerDown', nao, 'mouse');
     fireEvent.click(nao, { detail: 1 });
     expect(arena).toHaveAttribute('data-dodge-count', '1');
+  });
+
+  it('counts a pointer-less tap (touchstart + click only) as one dodge', () => {
+    const { arena, nao } = renderEpilogue();
+
+    fireEvent.touchStart(nao);
+    fireEvent.click(nao, { detail: 1 });
+    expect(arena).toHaveAttribute('data-dodge-count', '1');
+  });
+
+  it('counts a reversed tap (touchstart then pointerdown) as one dodge', () => {
+    const { arena, nao } = renderEpilogue();
+
+    fireEvent.touchStart(nao);
+    touchPointerDown(nao);
+    fireEvent.click(nao, { detail: 1 });
+    expect(arena).toHaveAttribute('data-dodge-count', '1');
+  });
+
+  it('pairs a stylus (pen) pointerdown with its touchstart as one dodge', () => {
+    const { arena, nao } = renderEpilogue();
+
+    firePointer('pointerDown', nao, 'pen');
+    fireEvent.touchStart(nao);
+    fireEvent.click(nao, { detail: 1 });
+    expect(arena).toHaveAttribute('data-dodge-count', '1');
+  });
+
+  it('suppresses mouse proximity and mouseenter replayed right after a touch', () => {
+    const { arena, sim, nao } = renderEpilogue();
+    mockNarrowArenaGeometry(arena, sim, nao);
+
+    touchPointerDown(nao);
+    fireEvent.touchStart(nao);
+    fireEvent.mouseMove(arena, { clientX: 160, clientY: 110 });
+    fireEvent.mouseEnter(nao);
+    fireEvent.click(nao, { detail: 1 });
+
+    expect(arena).toHaveAttribute('data-dodge-count', '1');
+  });
+
+  it('lets a second tap count once the 160ms pairing window expires', () => {
+    const clock = mockClock();
+    const { arena, nao } = renderEpilogue();
+
+    touchPointerDown(nao);
+    clock.advance(100);
+    fireEvent.touchStart(nao); // twin of the pointerdown
+    expect(arena).toHaveAttribute('data-dodge-count', '1');
+
+    touchPointerDown(nao);
+    clock.advance(200);
+    fireEvent.touchStart(nao); // too late to be a twin: a separate press
+    expect(arena).toHaveAttribute('data-dodge-count', '3');
+  });
+
+  it('re-allows mouse dodges only after the 800ms post-touch window, refreshed by touchend / pointerup', () => {
+    const clock = mockClock();
+    const { arena, nao } = renderEpilogue();
+
+    touchPointerDown(nao);
+    fireEvent.touchStart(nao);
+    expect(arena).toHaveAttribute('data-dodge-count', '1');
+
+    // Long press: the finger lifts 1s later, refreshing the suppression window.
+    clock.advance(1000);
+    fireEvent.touchEnd(nao);
+    clock.advance(500);
+    fireEvent.mouseEnter(nao);
+    expect(arena).toHaveAttribute('data-dodge-count', '1');
+
+    // pointerup from a stylus also refreshes it.
+    firePointer('pointerUp', nao, 'pen');
+    clock.advance(700);
+    fireEvent.mouseEnter(nao);
+    expect(arena).toHaveAttribute('data-dodge-count', '1');
+
+    // A mouse pointerup does not refresh it.
+    firePointer('pointerUp', nao, 'mouse');
+    clock.advance(200);
+    fireEvent.mouseEnter(nao);
+    expect(arena).toHaveAttribute('data-dodge-count', '2');
+  });
+
+  it('glides "Não" with a non-overshooting ease (and no transition under reduced motion)', () => {
+    const { nao } = renderEpilogue();
+    expect(nao.style.transition).toContain('cubic-bezier(0.22, 1, 0.36, 1)');
+    expect(nao.style.transition).not.toMatch(/cubic-bezier\([^)]*1\.[1-9]/);
+
+    cleanup();
+    mockMatchMedia(true);
+    render(<SalaVIIEpilogue onReplay={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Não' }).style.transition).toBe('none');
+  });
+
+  it('reads the arena corner radius so "Não" clears the rounded desktop ends', () => {
+    const { arena, sim, nao } = renderEpilogue();
+    vi.spyOn(arena, 'getBoundingClientRect').mockReturnValue(domRect(0, 0, 640, 240));
+    vi.spyOn(sim, 'getBoundingClientRect').mockReturnValue(domRect(200, 97, 110, 46));
+    vi.spyOn(nao, 'getBoundingClientRect').mockReturnValue(domRect(334, 97, 110, 46));
+    const realGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) =>
+      el === arena
+        ? ({ borderTopLeftRadius: '999px' } as CSSStyleDeclaration)
+        : realGetComputedStyle(el, pseudo),
+    );
+    vi.spyOn(Math, 'random').mockReturnValue(0); // always samples the top-left padded corner
+
+    fireEvent.click(nao, { detail: 0 });
+
+    // 12px padding would put it at x=12; the 120px rounded end pushes it in to x=51.
+    expect(nao.style.left).toBe('51px');
+    expect(nao.style.top).toBe('12px');
+  });
+
+  it('resets "Não" to its default spot when the arena resizes (window resize fallback)', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const removeSpy = vi.spyOn(window, 'removeEventListener');
+    const { arena, sim, nao, unmount } = renderEpilogue();
+    const arenaRectSpy = vi.spyOn(arena, 'getBoundingClientRect').mockReturnValue(domRect(0, 0, 640, 240));
+    vi.spyOn(sim, 'getBoundingClientRect').mockReturnValue(domRect(200, 97, 110, 46));
+    vi.spyOn(nao, 'getBoundingClientRect').mockReturnValue(domRect(334, 97, 110, 46));
+
+    fireEvent.click(nao, { detail: 0 });
+    expect(nao.style.left).toMatch(/px$/);
+
+    // Same size: position is kept.
+    fireEvent(window, new Event('resize'));
+    expect(nao.style.left).toMatch(/px$/);
+
+    // Rotated / crossed the sm breakpoint: arena shrinks to the narrow mobile shape.
+    arenaRectSpy.mockReturnValue(domRect(0, 0, 320, 220));
+    fireEvent(window, new Event('resize'));
+    expect(nao.style.left).toBe('calc(50% + 14px)');
+    expect(nao.style.top).toBe('calc(50% - 23px)');
+    expect(arena).toHaveAttribute('data-dodge-count', '1');
+
+    unmount();
+    expect(removeSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+  });
+
+  it('observes the arena with ResizeObserver when available and disconnects on unmount', () => {
+    let notify: (() => void) | null = null;
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          notify = callback;
+        }
+        observe = observe;
+        unobserve = vi.fn();
+        disconnect = disconnect;
+      },
+    );
+
+    const { arena, sim, nao, unmount } = renderEpilogue();
+    expect(observe).toHaveBeenCalledWith(arena);
+    const arenaRectSpy = vi.spyOn(arena, 'getBoundingClientRect').mockReturnValue(domRect(0, 0, 640, 240));
+    vi.spyOn(sim, 'getBoundingClientRect').mockReturnValue(domRect(200, 97, 110, 46));
+    vi.spyOn(nao, 'getBoundingClientRect').mockReturnValue(domRect(334, 97, 110, 46));
+
+    fireEvent.click(nao, { detail: 0 });
+    expect(nao.style.left).toMatch(/px$/);
+
+    arenaRectSpy.mockReturnValue(domRect(0, 0, 320, 220));
+    act(() => notify?.());
+    expect(nao.style.left).toBe('calc(50% + 14px)');
+
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
   });
 
   it('dodges on keyboard activation (click with detail 0) and never enters a rejected state', () => {
