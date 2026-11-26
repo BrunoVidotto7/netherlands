@@ -1,0 +1,210 @@
+[
+  {
+    "file": "still-life-apples.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Apples_-_Google_Art_Project.jpg",
+    "author": "Vincent van Gogh",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "originalSize": [
+      3318,
+      2481
+    ],
+    "downloadSize": [
+      3318,
+      2481
+    ],
+    "crop": [
+      418,
+      0,
+      2481,
+      2481
+    ],
+    "finalSize": [
+      1600,
+      1600
+    ],
+    "changes": "Square crop and WebP quality 84 conversion; derivative retains the source license."
+  },
+  {
+    "file": "night-cafe.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_The_Night_Caf%C3%A9_(1888).jpg",
+    "author": "Vincent van Gogh",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "originalSize": [
+      7408,
+      5848
+    ],
+    "downloadSize": [
+      7408,
+      5848
+    ],
+    "crop": [
+      780,
+      0,
+      5848,
+      5848
+    ],
+    "finalSize": [
+      1600,
+      1600
+    ],
+    "changes": "Square crop and WebP quality 84 conversion; derivative retains the source license."
+  },
+  {
+    "file": "sweet-stroopwafel.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Stroopwafels_01.jpg",
+    "author": "Takeaway",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "originalSize": [
+      2500,
+      2500
+    ],
+    "downloadSize": [
+      2500,
+      2500
+    ],
+    "crop": [
+      0,
+      0,
+      2500,
+      2500
+    ],
+    "finalSize": [
+      1600,
+      1600
+    ],
+    "changes": "Square crop and WebP quality 84 conversion; derivative retains the source license."
+  },
+  {
+    "file": "sweet-poffertjes.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Poffertjes_(6842794655).jpg",
+    "author": "Tijs Zwinkels",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "originalSize": [
+      3572,
+      2381
+    ],
+    "downloadSize": [
+      1920,
+      1280
+    ],
+    "crop": [
+      320,
+      0,
+      1280,
+      1280
+    ],
+    "finalSize": [
+      1280,
+      1280
+    ],
+    "changes": "Square crop and WebP quality 84 conversion; derivative retains the source license."
+  },
+  {
+    "file": "sweet-appeltaart.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Apple_pie_7.jpg",
+    "author": "Shisma",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "originalSize": [
+      4032,
+      3024
+    ],
+    "downloadSize": [
+      4032,
+      3024
+    ],
+    "crop": [
+      650,
+      0,
+      3024,
+      3024
+    ],
+    "finalSize": [
+      1600,
+      1600
+    ],
+    "changes": "Square crop and WebP quality 84 conversion; derivative retains the source license."
+  },
+  {
+    "file": "sweet-oliebollen.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Oliebollen_met_krenten.jpg",
+    "author": "Franklin Heijnen",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "originalSize": [
+      4592,
+      3064
+    ],
+    "downloadSize": [
+      1920,
+      1281
+    ],
+    "crop": [
+      319,
+      0,
+      1281,
+      1281
+    ],
+    "finalSize": [
+      1281,
+      1281
+    ],
+    "changes": "Square crop and WebP quality 84 conversion; derivative retains the source license."
+  },
+  {
+    "file": "sweet-tompouce.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Tompouce_tompoes.jpg",
+    "author": "Amin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "originalSize": [
+      4032,
+      3024
+    ],
+    "downloadSize": [
+      4032,
+      3024
+    ],
+    "crop": [
+      504,
+      0,
+      3024,
+      3024
+    ],
+    "finalSize": [
+      1600,
+      1600
+    ],
+    "changes": "Square crop and WebP quality 84 conversion; derivative retains the source license."
+  },
+  {
+    "file": "amsterdam-noord-night.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:A%27DAM_lookout_and_Eye_Film_Museum_in_Amsterdam.jpg",
+    "author": "GillyBerlin",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "originalSize": [
+      4710,
+      3992
+    ],
+    "downloadSize": [
+      1920,
+      1627
+    ],
+    "crop": [
+      293,
+      0,
+      1627,
+      1627
+    ],
+    "finalSize": [
+      1600,
+      1600
+    ],
+    "changes": "Square crop and WebP quality 84 conversion; derivative retains the source license."
+  }
+]

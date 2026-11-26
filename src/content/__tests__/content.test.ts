@@ -1,7 +1,7 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ALL_PRELOAD_IMAGES, EPILOGUE_ROOM, ROOMS, getRoom, toRoman } from '../rooms';
+import { ALL_PRELOAD_IMAGES, EPILOGUE_ROOM, ROOM_IMAGES, ROOMS, getRoom, toRoman, type RoomImageKey } from '../rooms';
 import { PERSONAL_CONFIG } from '../personal';
 import { VAN_GOGH_LETTERS } from '../vanGoghLetters';
 
@@ -58,8 +58,8 @@ describe('content configuration and bundled local assets', () => {
     }
   });
 
-  it('resolves all 12 preloaded local WebP images in public/images/', () => {
-    expect(ALL_PRELOAD_IMAGES).toHaveLength(12);
+  it('resolves all preloaded local WebP images in public/images/', () => {
+    expect(ALL_PRELOAD_IMAGES).toHaveLength(20);
     for (const url of ALL_PRELOAD_IMAGES) {
       expect(url.startsWith('/images/')).toBe(true);
       expect(url.endsWith('.webp')).toBe(true);
@@ -68,4 +68,31 @@ describe('content configuration and bundled local assets', () => {
       expect(statSync(diskPath).size).toBeGreaterThan(15_000);
     }
   });
+
+  it('bundles square extension images between 1000 and 1600 pixels', () => {
+    const keys = [
+      'stillLifeApples', 'nightCafe', 'sweetStroopwafel', 'sweetPoffertjes',
+      'sweetAppeltaart', 'sweetOliebollen', 'sweetTompouce', 'amsterdamNoordNight',
+    ] as const satisfies readonly RoomImageKey[];
+    for (const key of keys) {
+      const size = readWebpSize(readFileSync(resolve(process.cwd(), 'public', ROOM_IMAGES[key].slice(1))));
+      expect(size.width, key).toBe(size.height);
+      expect(size.width, key).toBeGreaterThanOrEqual(1000);
+      expect(size.width, key).toBeLessThanOrEqual(1600);
+    }
+  });
 });
+
+function readWebpSize(buf: Buffer): { width: number; height: number } {
+  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WEBP') {
+    throw new Error('not a WebP file');
+  }
+  const chunk = buf.toString('ascii', 12, 16);
+  if (chunk === 'VP8 ') return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+  if (chunk === 'VP8X') return { width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3) };
+  if (chunk === 'VP8L') {
+    const bits = buf.readUInt32LE(21);
+    return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >> 14) & 0x3fff) };
+  }
+  throw new Error(`unknown WebP chunk ${chunk}`);
+}

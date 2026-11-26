@@ -9,8 +9,16 @@ export type RoomImageKey =
   | 'bedroomArles'
   | 'amsterdamJordaanBrick'
   | 'amsterdamHetSchip'
+  | 'stillLifeApples'
+  | 'sweetStroopwafel'
+  | 'sweetPoffertjes'
+  | 'sweetAppeltaart'
+  | 'sweetOliebollen'
+  | 'sweetTompouce'
   | 'cafeTerrace'
   | 'amsterdamKeizersgrachtNight'
+  | 'nightCafe'
+  | 'amsterdamNoordNight'
   | 'almondBlossom'
   | 'amsterdamWinterCanal';
 
@@ -23,8 +31,16 @@ export const ROOM_IMAGES: Record<RoomImageKey, string> = {
   bedroomArles: '/images/bedroom-arles.webp',
   amsterdamJordaanBrick: '/images/amsterdam-jordaan-brick.webp',
   amsterdamHetSchip: '/images/amsterdam-het-schip.webp',
+  stillLifeApples: '/images/still-life-apples.webp',
+  sweetStroopwafel: '/images/sweet-stroopwafel.webp',
+  sweetPoffertjes: '/images/sweet-poffertjes.webp',
+  sweetAppeltaart: '/images/sweet-appeltaart.webp',
+  sweetOliebollen: '/images/sweet-oliebollen.webp',
+  sweetTompouce: '/images/sweet-tompouce.webp',
   cafeTerrace: '/images/cafe-terrace.webp',
   amsterdamKeizersgrachtNight: '/images/amsterdam-keizersgracht-night.webp',
+  nightCafe: '/images/night-cafe.webp',
+  amsterdamNoordNight: '/images/amsterdam-noord-night.webp',
   almondBlossom: '/images/almond-blossom.webp',
   amsterdamWinterCanal: '/images/amsterdam-winter-canal.webp',
 };
