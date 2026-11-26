@@ -1,7 +1,7 @@
 # Doces & Depois da Meia-Noite — Documento de Design (extensão)
 
 **Data:** 2026-11-26
-**Status:** Aprovado pelo Bruno em conversa (ordem das salas, conteúdo das duas salas, *Café Noturno*, céu tingido de vermelho/verde, tom de piscadela). Documento final aguardando aprovação.
+**Status:** Aprovado pelo Bruno (2026-11-26)
 **Estende:** `docs/superpowers/specs/2026-11-26-amsterdam-van-gogh-design.md` (todas as Restrições Globais daquele spec continuam valendo)
 **Branch / worktree:** `feat/sterrennacht-amsterdam` em `.worktrees/sterrennacht-amsterdam`
 
