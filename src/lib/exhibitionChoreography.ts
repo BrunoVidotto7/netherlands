@@ -29,9 +29,39 @@ export const INITIAL_BACKDROP_LEVELS: BackdropLevels = {
   almondTint: 0,
 };
 
-/** Rises 0 → 1 → 0 across the tween, so a single scrub fades the tint in and out. */
+function clampUnit(value: number): number {
+  return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
+}
+
+/** Rises 0 → 1 → 0 across Sala VI, so the tint fades in and back out. */
 export function almondTintEase(progress: number): number {
-  return Math.sin(Math.PI * Math.max(0, Math.min(1, progress)));
+  return Math.sin(Math.PI * clampUnit(progress));
+}
+
+/** ScrollTrigger progress (0–1) of each backdrop segment. */
+export interface BackdropProgress {
+  /** Sala I: its top at the viewport top → its bottom leaving the top. */
+  opening: number;
+  /** Sala VI: entering from the bottom → leaving at the top. */
+  almond: number;
+  /** Sala VII: entering from the bottom → its top reaching the viewport top. */
+  epilogue: number;
+}
+
+/**
+ * Pure mapping from scroll position to the Starry Night veil, so the result never
+ * depends on the order in which ScrollTrigger reports segment updates.
+ */
+export function computeBackdropLevels(progress: BackdropProgress): BackdropLevels {
+  const opening = clampUnit(progress.opening);
+  const epilogue = clampUnit(progress.epilogue);
+  return {
+    scrollDim:
+      BACKDROP_DIM.opening +
+      (BACKDROP_DIM.gallery - BACKDROP_DIM.opening) * opening +
+      (BACKDROP_DIM.epilogue - BACKDROP_DIM.gallery) * epilogue,
+    almondTint: ALMOND_TINT_PEAK * almondTintEase(progress.almond),
+  };
 }
 
 function sectionOf(mainEl: HTMLElement, slug: string): HTMLElement | null {
@@ -63,61 +93,42 @@ function setupRoomTracking(mainEl: HTMLElement, callbacks: ExhibitionChoreograph
   }
 }
 
-interface BackdropScrub {
+interface BackdropSegment {
   slug: string;
-  from: Partial<BackdropLevels>;
-  to: Partial<BackdropLevels>;
+  key: keyof BackdropProgress;
   start: string;
   end: string;
-  ease: string | ((progress: number) => number);
 }
 
-const BACKDROP_SCRUBS: readonly BackdropScrub[] = [
-  {
-    slug: 'abertura',
-    from: { scrollDim: BACKDROP_DIM.opening },
-    to: { scrollDim: BACKDROP_DIM.gallery },
-    start: 'top top',
-    end: 'bottom top',
-    ease: 'none',
-  },
-  {
-    slug: 'fevereiro',
-    from: { almondTint: 0 },
-    to: { almondTint: ALMOND_TINT_PEAK },
-    start: 'top bottom',
-    end: 'bottom top',
-    ease: almondTintEase,
-  },
-  {
-    slug: 'epilogo',
-    from: { scrollDim: BACKDROP_DIM.gallery },
-    to: { scrollDim: BACKDROP_DIM.epilogue },
-    start: 'top bottom',
-    end: 'top top',
-    ease: 'none',
-  },
+const BACKDROP_SEGMENTS: readonly BackdropSegment[] = [
+  { slug: 'abertura', key: 'opening', start: 'top top', end: 'bottom top' },
+  { slug: 'fevereiro', key: 'almond', start: 'top bottom', end: 'bottom top' },
+  { slug: 'epilogo', key: 'epilogue', start: 'top bottom', end: 'top top' },
 ];
 
 /**
- * Scrubs one shared proxy with scroll position; segments meet at the same values,
- * so they never fight over `scrollDim` regardless of which renders last.
+ * Each segment trigger only records its own progress, then the levels are recomputed
+ * from all of them. An instant jump that updates every trigger in one pass therefore
+ * lands on the correct levels no matter which trigger reports last.
  */
-function setupBackdropScrub(mainEl: HTMLElement, callbacks: ExhibitionChoreographyCallbacks): void {
-  const levels: BackdropLevels = { ...INITIAL_BACKDROP_LEVELS };
-  const emit = () => callbacks.onBackdropChange({ ...levels });
+function setupBackdropTracking(mainEl: HTMLElement, callbacks: ExhibitionChoreographyCallbacks): void {
+  const progress: BackdropProgress = { opening: 0, almond: 0, epilogue: 0 };
 
-  for (const scrub of BACKDROP_SCRUBS) {
-    const section = sectionOf(mainEl, scrub.slug);
+  for (const segment of BACKDROP_SEGMENTS) {
+    const section = sectionOf(mainEl, segment.slug);
     if (!section) {
       continue;
     }
-    gsap.fromTo(levels, { ...scrub.from }, {
-      ...scrub.to,
-      ease: scrub.ease,
-      immediateRender: false,
-      onUpdate: emit,
-      scrollTrigger: { trigger: section, start: scrub.start, end: scrub.end, scrub: true },
+    const record = (self: { progress: number }) => {
+      progress[segment.key] = self.progress;
+      callbacks.onBackdropChange(computeBackdropLevels(progress));
+    };
+    ScrollTrigger.create({
+      trigger: section,
+      start: segment.start,
+      end: segment.end,
+      onUpdate: record,
+      onRefresh: record,
     });
   }
 }
@@ -180,7 +191,7 @@ function setupSvgPathReveals(mainEl: HTMLElement): void {
 
 /**
  * Registers every ScrollTrigger for the exhibition: progress, active-room tracking,
- * the Starry Night dim/tint scrub and (unless reduced motion) heading/SVG reveals.
+ * the scroll-driven Starry Night dim/tint and (unless reduced motion) heading/SVG reveals.
  * Call inside `gsap.context` so a single `revert()` tears everything down.
  */
 export function registerExhibitionChoreography(
@@ -190,7 +201,7 @@ export function registerExhibitionChoreography(
   gsap.registerPlugin(ScrollTrigger);
   setupProgressTracking(mainEl, callbacks);
   setupRoomTracking(mainEl, callbacks);
-  setupBackdropScrub(mainEl, callbacks);
+  setupBackdropTracking(mainEl, callbacks);
 
   if (!prefersReducedMotion()) {
     setupHeadingReveals(mainEl);
@@ -198,4 +209,24 @@ export function registerExhibitionChoreography(
   }
 
   ScrollTrigger.refresh();
+}
+
+/**
+ * Re-measures every trigger once web fonts settle, since late font swaps shift
+ * section heights. Returns a cancel function; a no-op where `document.fonts` is missing.
+ */
+export function scheduleFontsRefresh(): () => void {
+  const fontsReady = typeof document === 'undefined' ? undefined : document.fonts?.ready;
+  if (!fontsReady) {
+    return () => {};
+  }
+  let cancelled = false;
+  void fontsReady.then(() => {
+    if (!cancelled) {
+      ScrollTrigger.refresh();
+    }
+  });
+  return () => {
+    cancelled = true;
+  };
 }

@@ -1,20 +1,22 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALL_PRELOAD_IMAGES, ROOMS } from '../content/rooms';
 import type { PreloadOptions } from '../lib/preloader';
 
 type TriggerVars = Record<string, unknown> & { trigger?: unknown };
-type TweenVars = Record<string, unknown> & { scrollTrigger?: TriggerVars; onUpdate?: () => void };
+type ProgressHandler = (self: { progress: number }) => void;
 
 const mocks = vi.hoisted(() => {
   const lenisScrollTo = vi.fn();
   const lenisCtor = vi.fn();
+  const lenisDestroy = vi.fn();
 
   class MockLenis {
     on = vi.fn(() => vi.fn());
     raf = vi.fn();
     scrollTo = lenisScrollTo;
-    destroy = vi.fn();
+    destroy = lenisDestroy;
 
     constructor(options: unknown) {
       lenisCtor(options);
@@ -27,7 +29,8 @@ const mocks = vi.hoisted(() => {
     lenisScrollTo,
     preloadAssets: vi.fn(),
     scrollTriggers: [] as Array<Record<string, unknown>>,
-    fromToCalls: [] as Array<[unknown, Record<string, unknown>, Record<string, unknown>]>,
+    fromTo: vi.fn(),
+    lenisDestroy,
     contextSpy: vi.fn(),
     contextRevert: vi.fn(),
     registerPlugin: vi.fn(),
@@ -43,18 +46,25 @@ vi.mock('lenis', () => ({ default: mocks.MockLenis }));
 vi.mock('gsap', () => ({
   default: {
     registerPlugin: mocks.registerPlugin,
+    // Like the real gsap.context, revert() kills every ScrollTrigger created inside it.
     context: (callback: () => void, scope?: unknown) => {
       mocks.contextSpy(scope);
+      const firstIndex = mocks.scrollTriggers.length;
       callback();
-      return { revert: mocks.contextRevert };
+      const created = mocks.scrollTriggers.slice(firstIndex);
+      return {
+        revert: () => {
+          mocks.contextRevert();
+          for (const vars of created) {
+            mocks.scrollTriggers.splice(mocks.scrollTriggers.indexOf(vars), 1);
+          }
+        },
+      };
     },
     from: mocks.from,
     to: mocks.to,
     set: mocks.set,
-    fromTo: (target: unknown, fromVars: Record<string, unknown>, toVars: Record<string, unknown>) => {
-      mocks.fromToCalls.push([target, fromVars, toVars]);
-      return { kill: vi.fn() };
-    },
+    fromTo: mocks.fromTo,
     ticker: { add: vi.fn(), remove: vi.fn(), lagSmoothing: vi.fn() },
   },
 }));
@@ -149,15 +159,39 @@ function findRoomTrigger(slug: string): TriggerVars | undefined {
   ) as TriggerVars | undefined;
 }
 
-function findBackdropTween(slug: string): [Record<string, number>, Record<string, unknown>, TweenVars] {
+function findBackdropTrigger(slug: string): ProgressHandler {
   const section = document.getElementById(slug);
-  const call = mocks.fromToCalls.find(
-    ([, , toVars]) => (toVars as TweenVars).scrollTrigger?.trigger === section,
+  const vars = mocks.scrollTriggers.find(
+    (candidate) =>
+      candidate.trigger === section && !candidate.onEnter && typeof candidate.onUpdate === 'function',
   );
-  if (!call) {
-    throw new Error(`No backdrop scrub registered for #${slug}`);
+  if (!vars) {
+    throw new Error(`No backdrop trigger registered for #${slug}`);
   }
-  return call as [Record<string, number>, Record<string, unknown>, TweenVars];
+  return vars.onUpdate as ProgressHandler;
+}
+
+function findProgressTrigger(): ProgressHandler {
+  const main = screen.getByRole('main');
+  const vars = mocks.scrollTriggers.find(
+    (candidate) => candidate.trigger === main && typeof candidate.onUpdate === 'function',
+  );
+  return vars?.onUpdate as ProgressHandler;
+}
+
+function stubDocumentFonts(): () => Promise<void> {
+  let resolveReady!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    resolveReady = resolve;
+  });
+  Object.defineProperty(document, 'fonts', { configurable: true, value: { ready } });
+  return async () => {
+    resolveReady();
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+  };
 }
 
 function lastBackdropProps(): StarryBackdropProps {
@@ -169,7 +203,6 @@ describe('App orchestration', () => {
     vi.useFakeTimers();
     vi.clearAllMocks();
     mocks.scrollTriggers.length = 0;
-    mocks.fromToCalls.length = 0;
     vi.mocked(StarryBackdrop).mockImplementation(actualStarryBackdrop);
     // jsdom has no WebGL/2D canvas: StarryBackdrop falls back to static imagery.
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -177,6 +210,9 @@ describe('App orchestration', () => {
 
   afterEach(() => {
     cleanup();
+    delete (document as { fonts?: unknown }).fonts;
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
     vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -322,13 +358,9 @@ describe('App orchestration', () => {
 
   it('feeds global scroll progress into the gallery hairline', async () => {
     await renderReadyApp();
-    const main = screen.getByRole('main');
-    const progressTrigger = mocks.scrollTriggers.find(
-      (vars) => vars.trigger === main && typeof vars.onUpdate === 'function',
-    );
 
     act(() => {
-      (progressTrigger?.onUpdate as (self: { progress: number }) => void)({ progress: 0.42 });
+      findProgressTrigger()({ progress: 0.4213 });
     });
 
     expect(screen.getByRole('progressbar', { name: 'Progresso da travessia' })).toHaveAttribute(
@@ -340,22 +372,38 @@ describe('App orchestration', () => {
   it('does not re-render the rooms for per-frame progress and backdrop updates', async () => {
     await renderReadyApp();
     const roomRendersBefore = vi.mocked(SalaIICanalFacades).mock.calls.length;
-    const main = screen.getByRole('main');
-    const progressTrigger = mocks.scrollTriggers.find(
-      (vars) => vars.trigger === main && typeof vars.onUpdate === 'function',
-    );
-    const [proxy, , openTo] = findBackdropTween('abertura');
+    const onProgress = findProgressTrigger();
+    const onOpening = findBackdropTrigger('abertura');
 
     for (const value of [0.1, 0.2, 0.3]) {
       act(() => {
-        (progressTrigger?.onUpdate as (self: { progress: number }) => void)({ progress: value });
-        proxy.scrollDim = value;
-        openTo.onUpdate?.();
+        onProgress({ progress: value });
+        onOpening({ progress: value });
       });
     }
 
-    expect(lastBackdropProps().scrollDim).toBe(0.3);
+    expect(lastBackdropProps().scrollDim).toBeCloseTo(0.16);
     expect(vi.mocked(SalaIICanalFacades).mock.calls.length).toBe(roomRendersBefore);
+  });
+
+  it('quantizes per-frame updates so sub-step scroll jitter does not re-render the backdrop', async () => {
+    await renderReadyApp();
+    const onProgress = findProgressTrigger();
+    const onOpening = findBackdropTrigger('abertura');
+
+    act(() => {
+      onProgress({ progress: 0.5 });
+      onOpening({ progress: 0.5 });
+    });
+    const backdropRenders = vi.mocked(StarryBackdrop).mock.calls.length;
+    expect(lastBackdropProps().scrollDim).toBe(0.27);
+
+    act(() => {
+      onProgress({ progress: 0.5012 });
+      onOpening({ progress: 0.5004 });
+    });
+
+    expect(vi.mocked(StarryBackdrop).mock.calls.length).toBe(backdropRenders);
   });
 
   it('wires Entrar, the February shortcut and replay to smooth scrolling without reloading', async () => {
@@ -379,40 +427,134 @@ describe('App orchestration', () => {
     expect(mocks.lenisScrollTo).toHaveBeenLastCalledWith(0, expect.any(Object));
   });
 
-  it('scrubs scrollDim 0 → 0.54 → 0.62 and almondTint 0 → 0.85 → 0 across the rooms', async () => {
+  it('derives scrollDim 0 → 0.54 → 0.62 and almondTint 0 → 0.85 → 0 purely from scroll position', async () => {
     await renderReadyApp();
     expect(lastBackdropProps()).toMatchObject({ scrollDim: 0, almondTint: 0 });
+    expect(mocks.fromTo).not.toHaveBeenCalled();
 
-    const [openProxy, openFrom, openTo] = findBackdropTween('abertura');
-    expect(openFrom).toEqual({ scrollDim: 0 });
-    expect(openTo).toMatchObject({ scrollDim: 0.54 });
-    expect(openTo.scrollTrigger).toMatchObject({ scrub: true });
+    const onOpening = findBackdropTrigger('abertura');
+    const onAlmond = findBackdropTrigger('fevereiro');
+    const onEpilogue = findBackdropTrigger('epilogo');
 
-    const [, tintFrom, tintTo] = findBackdropTween('fevereiro');
-    expect(tintFrom).toEqual({ almondTint: 0 });
-    expect(tintTo).toMatchObject({ almondTint: 0.85 });
-    const tintEase = tintTo.ease as (t: number) => number;
-    expect(tintEase(0)).toBeCloseTo(0);
-    expect(tintEase(0.5)).toBeCloseTo(1);
-    expect(tintEase(1)).toBeCloseTo(0);
+    act(() => onOpening({ progress: 1 }));
+    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0.54, almondTint: 0 });
 
-    const [, epilogueFrom, epilogueTo] = findBackdropTween('epilogo');
-    expect(epilogueFrom).toEqual({ scrollDim: 0.54 });
-    expect(epilogueTo).toMatchObject({ scrollDim: 0.62 });
-
-    act(() => {
-      openProxy.scrollDim = 0.54;
-      openProxy.almondTint = 0.85;
-      tintTo.onUpdate?.();
-    });
+    act(() => onAlmond({ progress: 0.5 }));
     expect(lastBackdropProps()).toMatchObject({ scrollDim: 0.54, almondTint: 0.85 });
 
     act(() => {
-      openProxy.scrollDim = 0.62;
-      openProxy.almondTint = 0;
-      epilogueTo.onUpdate?.();
+      onAlmond({ progress: 1 });
+      onEpilogue({ progress: 1 });
     });
     expect(lastBackdropProps()).toMatchObject({ scrollDim: 0.62, almondTint: 0 });
+
+    // Instant jump back to the top (replay, Home key, scrollbar drag): triggers
+    // update in ascending start order, all at progress 0.
+    act(() => {
+      onOpening({ progress: 0 });
+      onAlmond({ progress: 0 });
+      onEpilogue({ progress: 0 });
+    });
+    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0, almondTint: 0 });
+  });
+
+  it('locks page scroll while the preloader is up and restores it once ready', async () => {
+    stubMatchMedia(false);
+    let finishPreload!: () => void;
+    mocks.preloadAssets.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishPreload = () => resolve({ loaded: 0, failed: 0, timedOut: false });
+        }),
+    );
+    document.body.style.overflow = 'clip';
+
+    render(<App />);
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(document.body.style.overflow).toBe('hidden');
+
+    await act(async () => {
+      finishPreload();
+    });
+    await flushPreloader();
+
+    expect(contentWrapper()).not.toHaveAttribute('inert');
+    expect(document.documentElement.style.overflow).toBe('');
+    expect(document.body.style.overflow).toBe('clip');
+  });
+
+  it('restores page scroll when unmounted before preloading settles', () => {
+    stubMatchMedia(false);
+    mocks.preloadAssets.mockImplementation(() => new Promise(() => {}));
+
+    const { unmount } = render(<App />);
+    expect(document.documentElement.style.overflow).toBe('hidden');
+
+    unmount();
+    expect(document.documentElement.style.overflow).toBe('');
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('refreshes ScrollTrigger once web fonts settle after the curtain lifts', async () => {
+    const resolveFonts = stubDocumentFonts();
+    await renderReadyApp();
+    const refreshesAfterRegistration = mocks.refresh.mock.calls.length;
+
+    await resolveFonts();
+
+    expect(mocks.refresh).toHaveBeenCalledTimes(refreshesAfterRegistration + 1);
+  });
+
+  it('skips the fonts refresh when unmounted before fonts settle', async () => {
+    const resolveFonts = stubDocumentFonts();
+    const { unmount } = await renderReadyApp();
+    const refreshesBeforeUnmount = mocks.refresh.mock.calls.length;
+
+    unmount();
+    await resolveFonts();
+
+    expect(mocks.refresh).toHaveBeenCalledTimes(refreshesBeforeUnmount);
+  });
+
+  it('stays symmetric under StrictMode: one live context, no duplicate triggers, dot VII still gated', async () => {
+    stubMatchMedia(false);
+    resolvePreloadImmediately();
+    const { unmount } = render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+    await flushPreloader();
+
+    expect(contentWrapper()).not.toHaveAttribute('inert');
+    expect(document.documentElement.style.overflow).toBe('');
+    expect(mocks.contextSpy.mock.calls.length - mocks.contextRevert.mock.calls.length).toBe(1);
+    expect(mocks.lenisCtor.mock.calls.length - mocks.lenisDestroy.mock.calls.length).toBe(1);
+
+    for (const room of ROOMS) {
+      const section = document.getElementById(room.slug);
+      const roomTriggers = mocks.scrollTriggers.filter(
+        (vars) => vars.trigger === section && typeof vars.onEnter === 'function',
+      );
+      expect(roomTriggers).toHaveLength(1);
+    }
+    for (const slug of ['abertura', 'fevereiro', 'epilogo']) {
+      const section = document.getElementById(slug);
+      expect(
+        mocks.scrollTriggers.filter((vars) => vars.trigger === section && !vars.onEnter),
+      ).toHaveLength(1);
+    }
+
+    const epilogueDot = screen.getByRole('button', { name: 'VII · Epílogo' });
+    expect(epilogueDot).toBeDisabled();
+    act(() => {
+      (findRoomTrigger('fevereiro')?.onEnter as () => void)();
+    });
+    expect(epilogueDot).toBeEnabled();
+
+    unmount();
+    expect(mocks.contextSpy.mock.calls.length).toBe(mocks.contextRevert.mock.calls.length);
+    expect(mocks.scrollTriggers).toHaveLength(0);
   });
 
   it('registers reveals inside a gsap.context scoped to the root and reverts it on unmount', async () => {

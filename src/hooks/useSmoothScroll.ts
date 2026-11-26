@@ -10,6 +10,9 @@ export interface SmoothScrollControls {
 }
 
 const SCROLL_DURATION_SEC = 1.15;
+/** GSAP's built-in `ticker.lagSmoothing` defaults, restored when Lenis is torn down. */
+const GSAP_DEFAULT_LAG_THRESHOLD_MS = 500;
+const GSAP_DEFAULT_ADJUSTED_LAG_MS = 33;
 
 function findSectionElement(slug: string): HTMLElement | null {
   if (typeof document === 'undefined') {
@@ -61,6 +64,7 @@ export function useSmoothScroll(enabled: boolean): SmoothScrollControls {
 
     return () => {
       gsap.ticker.remove(onTick);
+      gsap.ticker.lagSmoothing(GSAP_DEFAULT_LAG_THRESHOLD_MS, GSAP_DEFAULT_ADJUSTED_LAG_MS);
       unsubscribeScroll();
       lenis.destroy();
       lenisRef.current = null;

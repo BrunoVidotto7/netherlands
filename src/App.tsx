@@ -12,6 +12,7 @@ import { SalaVIIEpilogue } from './components/rooms/SalaVIIEpilogue';
 import { ALL_PRELOAD_IMAGES, ROOMS, type RoomId } from './content/rooms';
 import { useDeferred } from './hooks/useDeferred';
 import { useExhibitionChoreography } from './hooks/useExhibitionChoreography';
+import { useScrollLock } from './hooks/useScrollLock';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { canJumpToRoom } from './lib/navigationState';
 import { prefersReducedMotion } from './lib/reducedMotion';
@@ -79,6 +80,7 @@ export function App(): JSX.Element {
     mainRef,
   );
   const { scrollToSection, scrollToTop } = useSmoothScroll(isReady);
+  useScrollLock(!isReady);
 
   const handleReady = useCallback(() => setIsReady(true), []);
   const togglePause = useCallback(() => setPaused((prev) => !prev), []);

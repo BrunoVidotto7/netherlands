@@ -111,6 +111,8 @@ describe('useSmoothScroll', () => {
     unmount();
     expect(tickerRemove).toHaveBeenCalledWith(tickCallback);
     expect(lenisInstances[0].destroy).toHaveBeenCalledTimes(1);
+    // GSAP's default lag smoothing (500ms threshold, 33ms adjusted lag) is restored.
+    expect(tickerLagSmoothing).toHaveBeenLastCalledWith(500, 33);
   });
 
   it('falls back to native instant scroll when prefers-reduced-motion is true', () => {
