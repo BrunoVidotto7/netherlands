@@ -20,16 +20,81 @@ function getPrefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/**
- * Full-viewport nocturnal curtain that tracks asset readiness with a golden
- * starry spiral, tabular percentage counter, and smooth fade-out into the canvas.
- */
-export function Preloader({ imageUrls, flowReadyPromise, onReady }: PreloaderProps) {
-  const [progress, setProgress] = useState(0);
+function motionTransition(reducedMotion: boolean, value: string): string {
+  return reducedMotion ? 'none' : value;
+}
+
+function scheduleFadeOut(reducedMotion: boolean, onComplete: () => void): () => void {
+  const delay = reducedMotion ? 0 : FADE_OUT_MS;
+  const timerId = setTimeout(onComplete, delay);
+  return () => clearTimeout(timerId);
+}
+
+function usePhraseCycle(active: boolean): number {
   const [phraseIndex, setPhraseIndex] = useState(0);
+
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+
+    const timerId = setInterval(() => {
+      setPhraseIndex((prev) => (prev + 1) % STATUS_PHRASES.length);
+    }, PHRASE_CYCLE_MS);
+
+    return () => clearInterval(timerId);
+  }, [active]);
+
+  return phraseIndex;
+}
+
+function startPreloadLifecycle(options: {
+  imageUrls: readonly string[];
+  flowReadyPromise?: Promise<unknown>;
+  reducedMotion: boolean;
+  onProgress: (pct: number) => void;
+  onFadeStart: () => void;
+  onComplete: () => void;
+}): () => void {
+  let cancelled = false;
+  let cancelFade: (() => void) | undefined;
+
+  void preloadAssets({
+    imageUrls: options.imageUrls,
+    extraTask: options.flowReadyPromise,
+    onProgress: (pct) => {
+      if (!cancelled) {
+        options.onProgress(pct);
+      }
+    },
+  }).then(() => {
+    if (cancelled) {
+      return;
+    }
+
+    options.onFadeStart();
+    cancelFade = scheduleFadeOut(options.reducedMotion, () => {
+      if (!cancelled) {
+        options.onComplete();
+      }
+    });
+  });
+
+  return () => {
+    cancelled = true;
+    cancelFade?.();
+  };
+}
+
+function usePreloaderSequence({
+  imageUrls,
+  flowReadyPromise,
+  reducedMotion,
+  onReady,
+}: PreloaderProps & { reducedMotion: boolean }) {
+  const [progress, setProgress] = useState(0);
   const [isFadingOut, setIsFadingOut] = useState(false);
 
-  const reducedMotion = useMemo(() => getPrefersReducedMotion(), []);
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
 
@@ -39,47 +104,41 @@ export function Preloader({ imageUrls, flowReadyPromise, onReady }: PreloaderPro
   const imageUrlsKey = imageUrls.join('\0');
 
   useEffect(() => {
-    let cancelled = false;
-    let fadeTimer: ReturnType<typeof setTimeout> | undefined;
-
-    const phraseTimer = setInterval(() => {
-      setPhraseIndex((prev) => (prev + 1) % STATUS_PHRASES.length);
-    }, PHRASE_CYCLE_MS);
-
-    void preloadAssets({
+    return startPreloadLifecycle({
       imageUrls: imageUrlsRef.current,
-      extraTask: flowReadyPromise,
-      onProgress: (pct) => {
-        if (!cancelled) {
-          setProgress(pct);
-        }
+      flowReadyPromise,
+      reducedMotion,
+      onProgress: setProgress,
+      onFadeStart: () => {
+        setProgress(100);
+        setIsFadingOut(true);
       },
-    }).then(() => {
-      if (cancelled) {
-        return;
-      }
-
-      clearInterval(phraseTimer);
-      setProgress(100);
-      setIsFadingOut(true);
-
-      const fadeDelay = reducedMotion ? 0 : FADE_OUT_MS;
-      fadeTimer = setTimeout(() => {
-        if (!cancelled && !hasCalledReadyRef.current) {
-          hasCalledReadyRef.current = true;
-          onReadyRef.current();
+      onComplete: () => {
+        if (hasCalledReadyRef.current) {
+          return;
         }
-      }, fadeDelay);
+        hasCalledReadyRef.current = true;
+        onReadyRef.current();
+      },
     });
-
-    return () => {
-      cancelled = true;
-      clearInterval(phraseTimer);
-      if (fadeTimer !== undefined) {
-        clearTimeout(fadeTimer);
-      }
-    };
   }, [imageUrlsKey, flowReadyPromise, reducedMotion]);
+
+  return { progress, isFadingOut };
+}
+
+/**
+ * Full-viewport nocturnal curtain that tracks asset readiness with a golden
+ * starry spiral, tabular percentage counter, and smooth fade-out into the canvas.
+ */
+export function Preloader({ imageUrls, flowReadyPromise, onReady }: PreloaderProps) {
+  const reducedMotion = useMemo(() => getPrefersReducedMotion(), []);
+  const { progress, isFadingOut } = usePreloaderSequence({
+    imageUrls,
+    flowReadyPromise,
+    reducedMotion,
+    onReady,
+  });
+  const phraseIndex = usePhraseCycle(!isFadingOut);
 
   const clampedProgress = Math.max(0, Math.min(100, Math.round(progress)));
   const formattedCounter = String(clampedProgress).padStart(2, '0');
@@ -100,9 +159,10 @@ export function Preloader({ imageUrls, flowReadyPromise, onReady }: PreloaderPro
           'radial-gradient(circle at 50% 45%, rgba(19, 37, 72, 0.45) 0%, #081020 72%)',
         opacity: isFadingOut ? 0 : 1,
         pointerEvents: isFadingOut ? 'none' : 'auto',
-        transition: reducedMotion
-          ? 'none'
-          : `opacity ${FADE_OUT_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+        transition: motionTransition(
+          reducedMotion,
+          `opacity ${FADE_OUT_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+        ),
       }}
     >
       <div className="relative flex flex-col items-center">
@@ -145,12 +205,17 @@ export function Preloader({ imageUrls, flowReadyPromise, onReady }: PreloaderPro
               strokeDashoffset={outerOffset}
               transform="rotate(-90 72 72)"
               style={{
-                transition: reducedMotion ? 'none' : 'stroke-dashoffset 220ms ease-out',
+                transition: motionTransition(reducedMotion, 'stroke-dashoffset 220ms ease-out'),
               }}
             />
 
             {/* Inner Van Gogh starry spiral vortex */}
-            <g className={reducedMotion ? undefined : 'motion-safe:animate-[spin_18s_linear_infinite]'} style={{ transformOrigin: '72px 72px' }}>
+            <g
+              className={
+                reducedMotion ? undefined : 'motion-safe:animate-[spin_18s_linear_infinite]'
+              }
+              style={{ transformOrigin: '72px 72px' }}
+            >
               <path
                 d="M 72 72 C 74 68, 79 69, 79 74 C 79 81, 70 84, 65 78 C 58 70, 62 58, 72 56 C 85 53, 94 64, 91 77 C 87 92, 70 100, 56 93"
                 fill="none"
@@ -162,7 +227,7 @@ export function Preloader({ imageUrls, flowReadyPromise, onReady }: PreloaderPro
                 strokeDasharray={100}
                 strokeDashoffset={innerOffset}
                 style={{
-                  transition: reducedMotion ? 'none' : 'stroke-dashoffset 260ms ease-out',
+                  transition: motionTransition(reducedMotion, 'stroke-dashoffset 260ms ease-out'),
                 }}
               />
               <circle cx="98" cy="48" r="1.4" fill="var(--color-gold, #f0c259)" opacity="0.85" />
