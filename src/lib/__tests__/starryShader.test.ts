@@ -31,6 +31,9 @@ describe('computeVeilWeights', () => {
 
   it('declares the Night Café uniform in the fragment shader with the same normalization', () => {
     expect(STARRY_FRAG_SRC).toContain('uniform float uNightCafeTint;');
-    expect(STARRY_FRAG_SRC).toMatch(/max\(1\.0,\s*\w+\s*\+\s*\w+\)/);
+    expect(STARRY_FRAG_SRC).toContain('float tintTotal = max(1.0, almondTint + cafeTint);');
+    expect(STARRY_FRAG_SRC).toContain('float almondWeight = almondTint / tintTotal;');
+    expect(STARRY_FRAG_SRC).toContain('float cafeWeight = cafeTint / tintTotal;');
+    expect(STARRY_FRAG_SRC).toContain('midnightVeil * (1.0 - (almondTint + cafeTint) / tintTotal)');
   });
 });

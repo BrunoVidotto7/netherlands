@@ -104,7 +104,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Salas II–VI exhibition rooms & organic architecture studies', () => {
+describe('Exhibition gallery rooms & organic architecture studies', () => {
   it('Sala II (#fachadas) renders canal photo + Berckheyde medallions and updates gable + op vlucht study', () => {
     const { container } = render(<SalaIICanalFacades />);
 
@@ -236,7 +236,7 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     expect(overlay.querySelectorAll('.js-draw-path[stroke-dasharray]').length).toBeGreaterThan(0);
   });
 
-  it('Sala V (#noites) renders Café Terrace + Keizersgracht medallions, toggles lantern aura, and cycles 3 vignettes', () => {
+  it('Noites (#noites) renders Café Terrace + Keizersgracht medallions, toggles lantern aura, and cycles 3 vignettes', () => {
     const { container } = render(<SalaCafeNights />);
 
     const section = container.querySelector('section#noites');
@@ -278,7 +278,7 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     expect(vignetteText.textContent).toBe(firstCopy);
   });
 
-  it('Sala VIII (#fevereiro) renders Almond Blossom + winter canal medallions, ambient petals, and February letter jump', () => {
+  it('Fevereiro (#fevereiro) renders Almond Blossom + winter canal medallions, ambient petals, and February letter jump', () => {
     const onJumpToEpilogue = vi.fn();
     const { container } = render(
       <SalaAlmondBlossom paused={false} onJumpToEpilogue={onJumpToEpilogue} />,
@@ -308,7 +308,7 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     expect(bridgeNote).toHaveTextContent('E é exatamente no final de fevereiro que a nossa começa na Holanda.');
     expect(bridgeNote.querySelector('.font-letter')).toBeInTheDocument();
 
-    const jumpBtn = screen.getByRole('button', { name: /epílogo|sala vii/i });
+    const jumpBtn = screen.getByRole('button', { name: /epílogo/i });
     fireEvent.click(jumpBtn);
     expect(onJumpToEpilogue).toHaveBeenCalledTimes(1);
   });
@@ -361,7 +361,7 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     expect(() => render(<CelebrationCanvas mode="ambient-petals" />)).not.toThrow();
   });
 
-  it('Sala VIII forwards paused prop to CelebrationCanvas', () => {
+  it('Fevereiro forwards paused prop to CelebrationCanvas', () => {
     const { rerender } = render(
       <SalaAlmondBlossom paused={false} onJumpToEpilogue={vi.fn()} />,
     );

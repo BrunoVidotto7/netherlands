@@ -6,11 +6,11 @@ export interface TechnoPulseOverlayProps {
   intensified: boolean;
 }
 
-const RING_INSETS = ['inset-[12%]', 'inset-[24%]', 'inset-[36%]'] as const;
+const RING_STEP_PCT = 12;
 
 /**
- * Static golden orbits (glow allowed) plus three plain rings that breathe on the
- * 124 BPM grid using only opacity/transform, so nothing animated carries a filter.
+ * Static golden orbits (glow allowed) plus plain rings driven by PULSE_RING_DELAYS_MS
+ * on the 124 BPM grid using only opacity/transform, so nothing animated carries a filter.
  */
 export function TechnoPulseOverlay({ animated, intensified }: TechnoPulseOverlayProps): JSX.Element {
   const strength = intensified ? PULSE_STROKE_OPACITY.intensified : PULSE_STROKE_OPACITY.calm;
@@ -25,13 +25,14 @@ export function TechnoPulseOverlay({ animated, intensified }: TechnoPulseOverlay
           <path d="M 60 196 Q 108 120 168 140 Q 226 160 262 104" />
         </g>
       </svg>
-      {RING_INSETS.map((inset, i) => (
-        <span key={inset} data-testid="techno-pulse-ring"
-          className={`techno-ring ${inset} ${animated ? 'techno-pulse-ring' : ''}`}
+      {PULSE_RING_DELAYS_MS.map((delay, i) => (
+        <span key={delay} data-testid="techno-pulse-ring"
+          className={`techno-ring ${animated ? 'techno-pulse-ring' : ''}`}
           style={{
+            inset: `${(i + 1) * RING_STEP_PCT}%`,
             '--pulse-mix': `${Math.round(strength * 100)}%`,
             animationDuration: `${Math.round(PULSE_PERIOD_MS)}ms`,
-            animationDelay: `${Math.round(PULSE_RING_DELAYS_MS[i])}ms`,
+            animationDelay: `${Math.round(delay)}ms`,
           } as CSSProperties} />
       ))}
     </div>

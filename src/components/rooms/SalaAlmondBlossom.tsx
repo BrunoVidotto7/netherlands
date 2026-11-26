@@ -12,9 +12,9 @@ export interface SalaAlmondBlossomProps {
 const ROOM = getRoom('fevereiro');
 
 /**
- * Sala VIII (`#fevereiro`): pairs Van Gogh's `Almond Blossom` (February 1890) with
+ * Fevereiro (`#fevereiro`): pairs Van Gogh's `Almond Blossom` (February 1890) with
  * an Amsterdam winter canal photograph over gently drifting ambient petals and
- * reveals the cursive bridge note into Sala IX.
+ * reveals the cursive bridge note into the Epílogo.
  */
 export function SalaAlmondBlossom({
   paused = false,

@@ -247,7 +247,9 @@
   .techno-pulse-ring {
     opacity: 0.35;
     will-change: opacity, transform;
-    animation: techno-pulse 1452ms ease-in-out infinite;
+    animation-name: techno-pulse;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
   }
 
   /*

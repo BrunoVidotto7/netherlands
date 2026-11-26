@@ -408,13 +408,16 @@ describe('StarryBackdrop', () => {
     const { rerender } = render(<StarryBackdrop {...props} nightCafeTint={0.8} />);
 
     const cafeVeil = screen.getByTestId('night-cafe-veil');
+    const baseVeil = screen.getByTestId('fallback-base-veil');
     expect(Number(cafeVeil.style.opacity)).toBeCloseTo(0.54 * 0.8);
+    expect(Number(baseVeil.style.opacity)).toBeCloseTo(0.54 * 0.2);
     expect(cafeVeil.style.background).toContain('--color-night-cafe-green');
     expect(cafeVeil.style.background).toContain('--color-night-cafe-red');
 
     rerender(<StarryBackdrop {...props} nightCafeTint={0} />);
     const idleVeil = screen.queryByTestId('night-cafe-veil');
     expect(idleVeil === null || Number(idleVeil.style.opacity) === 0).toBe(true);
+    expect(Number(screen.getByTestId('fallback-base-veil').style.opacity)).toBeCloseTo(0.54);
   });
 
   it('falls back cleanly on shader compile error, image load error, or webglcontextlost', async () => {

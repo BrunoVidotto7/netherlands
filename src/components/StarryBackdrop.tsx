@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { ROOM_IMAGES } from '../content/rooms';
+import { clampUnit } from '../lib/clampUnit';
 import {
   STARRY_FLOW_HEIGHT,
   STARRY_FLOW_WIDTH,
@@ -96,13 +97,6 @@ interface LoopControls {
 const GOLD_HEX = '#f0c259';
 const STREAMLINE_STEPS = 18;
 const STREAMLINE_STEP_DIST = 0.016;
-
-function clamp01(value: number): number {
-  if (!Number.isFinite(value)) {
-    return 0;
-  }
-  return Math.max(0, Math.min(1, value));
-}
 
 function getAdaptiveStrokeCount(viewportWidth: number): number {
   return viewportWidth < 768 ? 280 : 600;
@@ -527,9 +521,9 @@ function renderBackdropFrame(
     return;
   }
 
-  const targetDim = clamp01(liveProps.scrollDim);
-  const targetTint = clamp01(liveProps.almondTint);
-  const targetNightCafeTint = clamp01(liveProps.nightCafeTint);
+  const targetDim = clampUnit(liveProps.scrollDim);
+  const targetTint = clampUnit(liveProps.almondTint);
+  const targetNightCafeTint = clampUnit(liveProps.nightCafeTint);
 
   if (advanceMotion) {
     engine.simTimeSec += dtSec;
@@ -759,9 +753,9 @@ function createBackdropEngine(
     streamlines: [],
     pointer: { x: 0.5, y: 0.36, active: 0, targetActive: 0 },
     simTimeSec: 0,
-    currentScrollDim: clamp01(livePropsRef.current.scrollDim),
-    currentAlmondTint: clamp01(livePropsRef.current.almondTint),
-    currentNightCafeTint: clamp01(livePropsRef.current.nightCafeTint),
+    currentScrollDim: clampUnit(livePropsRef.current.scrollDim),
+    currentAlmondTint: clampUnit(livePropsRef.current.almondTint),
+    currentNightCafeTint: clampUnit(livePropsRef.current.nightCafeTint),
     ready: false,
     failed: false,
     disposed: false,
@@ -932,7 +926,7 @@ export function StarryBackdrop({
     almondTint > 0.1
       ? 'var(--color-almond-tint, #1d4956)'
       : 'var(--color-midnight, #081020)';
-  const fallbackDim = clamp01(scrollDim);
+  const fallbackDim = clampUnit(scrollDim);
   const veilWeights = computeVeilWeights(almondTint, nightCafeTint);
 
   return (
@@ -964,6 +958,7 @@ export function StarryBackdrop({
       {webglFailed && (
         <>
           <div
+            data-testid="fallback-base-veil"
             className="pointer-events-none absolute inset-0"
             style={{
               backgroundColor: veilColor,

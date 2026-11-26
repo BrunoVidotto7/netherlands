@@ -134,6 +134,7 @@ describe('SalaMadrugada', () => {
       expect(NIGHT_PHOTOS).toHaveLength(5);
       expect(shown()).toHaveAttribute('src', ROOM_IMAGES[NIGHT_PHOTOS[0].image]);
       expect(shown()).toHaveAttribute('alt', NIGHT_PHOTOS[0].alt);
+      expect(screen.getByTestId('night-photo-frame')).toHaveAccessibleName(`${NIGHT_PHOTOS[0].alt} · próxima foto`);
       expect(screen.getByTestId('night-photo-counter')).toHaveTextContent('1 / 5');
     });
 
@@ -157,6 +158,7 @@ describe('SalaMadrugada', () => {
       for (let i = 1; i < NIGHT_PHOTOS.length; i += 1) {
         fireEvent.click(screen.getByTestId('night-photo-frame'));
         expect(shown()).toHaveAttribute('src', ROOM_IMAGES[NIGHT_PHOTOS[i].image]);
+        expect(screen.getByTestId('night-photo-frame')).toHaveAccessibleName(`${NIGHT_PHOTOS[i].alt} · próxima foto`);
         expect(screen.getByTestId('night-photo-counter')).toHaveTextContent(`${i + 1} / 5`);
       }
       fireEvent.click(screen.getByRole('button', { name: 'Próxima foto' }));

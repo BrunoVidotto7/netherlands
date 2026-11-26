@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import { EPILOGUE_ROOM, ROOMS, getRoom, type RoomId, type RoomMeta } from '../content/rooms';
 import { canJumpToRoom } from '../lib/navigationState';
-import { clampProgress, riderWheelDegrees } from '../lib/progressRider';
+import { clampUnit } from '../lib/clampUnit';
+import { riderWheelDegrees } from '../lib/progressRider';
 import { prefersReducedMotion } from '../lib/reducedMotion';
 import { OmafietsRider } from './svg/OmafietsRider';
 
@@ -20,7 +21,7 @@ function getRoomMeta(activeRoom: RoomId): RoomMeta {
 }
 
 function normalizeProgressPercent(value: number): number {
-  return Math.round(clampProgress(value) * 100);
+  return Math.round(clampUnit(value) * 100);
 }
 
 function SkyToggleIcon({ paused }: { paused: boolean }) {
@@ -116,7 +117,7 @@ export function GalleryChrome({
       <header className="fixed top-0 right-0 left-0 z-40 border-b border-[var(--color-hairline)] bg-[var(--color-glass-dark)] backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 pt-2.5 pb-[calc(16px+0.5rem)] sm:gap-4 sm:px-6 sm:pt-3 sm:pb-[calc(18px+0.625rem)]">
           <span className="eyebrow-label min-w-0 truncate whitespace-nowrap tracking-[0.2em] text-[var(--color-cream)] max-sm:text-[0.625rem] max-sm:tracking-[0.14em]">
-            AMSTERDAM · VAN GOGH
+            HOLANDA · VAN GOGH
           </span>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-5">
@@ -142,7 +143,7 @@ export function GalleryChrome({
           <div
             className="progress-rider"
             data-testid="progress-rider"
-            style={{ '--rider-progress': String(clampProgress(scrollProgress)) } as CSSProperties}
+            style={{ '--rider-progress': String(clampUnit(scrollProgress)) } as CSSProperties}
           >
             <div className="absolute bottom-0 left-0 w-[var(--rider-w)]">
               <OmafietsRider wheelDegrees={riderWheelDegrees(scrollProgress, prefersReducedMotion())} />

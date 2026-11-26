@@ -74,6 +74,7 @@ function NightPhotoCollection(): JSX.Element {
   return (
     <figure className="flex w-full flex-col items-center gap-4" onErrorCapture={reportRoomImageFailure(ROOM.slug)}>
       <button type="button" data-testid="night-photo-frame" onClick={() => show(1)}
+        aria-label={`${photo.alt} · próxima foto`}
         className="night-photo-frame" style={{ backgroundImage: `url(${ROOM_IMAGES[photo.image]})` }}>
         <img key={photo.image} src={ROOM_IMAGES[photo.image]} alt={photo.alt} className="night-photo-image" />
         <VenusMarsMark />

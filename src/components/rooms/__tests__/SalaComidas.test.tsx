@@ -78,8 +78,19 @@ describe('SalaComidas', () => {
 
   it('clips only the stroopwafel grid, keeping its amber accent visible', () => {
     render(<SalaComidas />);
-    const accent = screen.getByTestId('food-study-overlay').querySelector('path[stroke="var(--color-amber)"]');
+    const overlay = screen.getByTestId('food-study-overlay');
+    const gridPaths = overlay.querySelectorAll('path:not([stroke="var(--color-amber)"])');
+    expect(gridPaths.length).toBeGreaterThan(0);
+    for (const path of gridPaths) {
+      expect(path.closest('[clip-path]')).not.toBeNull();
+    }
+    const accent = overlay.querySelector('path[stroke="var(--color-amber)"]');
     expect(accent?.closest('[clip-path]')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Poffertjes' }));
+    for (const path of overlay.querySelectorAll('path')) {
+      expect(path.closest('[clip-path]')).toBeNull();
+    }
   });
 
   it('reports a failed medallion asset once with its cause and room', () => {

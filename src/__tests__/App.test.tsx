@@ -271,7 +271,7 @@ describe('App orchestration', () => {
     expect(contentWrapper()).not.toHaveAttribute('aria-hidden');
 
     expect(screen.getByTestId('starry-backdrop')).toBeInTheDocument();
-    expect(screen.getByText('AMSTERDAM · VAN GOGH')).toBeInTheDocument();
+    expect(screen.getByText('HOLANDA · VAN GOGH')).toBeInTheDocument();
     expect(screen.getByText(`SALA I / ${EPILOGUE_ROOM.roman}`)).toBeInTheDocument();
 
     const sections = Array.from(container.querySelectorAll('main > section'));

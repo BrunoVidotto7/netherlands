@@ -34,7 +34,7 @@ const AMSTERDAM_NIGHT_VIGNETTES: readonly NightVignette[] = [
 const ROOM = getRoom('noites');
 
 /**
- * Sala V (`#noites`): pairs Van Gogh's `Café Terrace at Night` with a nocturnal
+ * Noites (`#noites`): pairs Van Gogh's `Café Terrace at Night` with a nocturnal
  * Keizersgracht photograph, an amber lantern glow toggle, and 3 everyday Amsterdam vignettes.
  */
 export function SalaCafeNights(): JSX.Element {

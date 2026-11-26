@@ -1,3 +1,4 @@
+import { clampUnit } from './clampUnit';
 import { STARRY_FLOW_HEIGHT, STARRY_FLOW_WIDTH, type FlowFieldResult } from './starryFlowField';
 
 export const STARRY_VERT_SRC = `
@@ -139,17 +140,14 @@ export interface VeilWeights {
   nightCafe: number;
 }
 
-function clampTint(value: number): number {
-  return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
-}
-
 /**
- * CSS-fallback twin of the shader's veil blend: each tint takes its own share and
- * midnight keeps the rest; overlapping tints are scaled down together to sum to 1.
+ * TypeScript mirror of the shader's veil weights: each tint takes its own share and
+ * midnight keeps the rest; overlapping tints scale down together to sum to 1.
+ * The CSS fallback uses `nightCafe` to split opacity between the Night Café veil and the base veil.
  */
 export function computeVeilWeights(almondTint: number, nightCafeTint: number): VeilWeights {
-  const almond = clampTint(almondTint);
-  const nightCafe = clampTint(nightCafeTint);
+  const almond = clampUnit(almondTint);
+  const nightCafe = clampUnit(nightCafeTint);
   const total = Math.max(1, almond + nightCafe);
   return {
     midnight: 1 - (almond + nightCafe) / total,

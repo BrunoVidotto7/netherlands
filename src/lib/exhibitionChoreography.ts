@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ROOMS, type RoomId, type RoomSlug } from '../content/rooms';
+import { clampUnit } from './clampUnit';
 import { prefersReducedMotion } from './reducedMotion';
 
 export interface BackdropLevels {
@@ -33,10 +34,6 @@ export const INITIAL_BACKDROP_LEVELS: BackdropLevels = {
   almondTint: 0,
   nightCafeTint: 0,
 };
-
-function clampUnit(value: number): number {
-  return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
-}
 
 /** Rises 0 → 1 → 0 across a room, so its tint fades in and back out. */
 export function sectionTintEase(progress: number): number {

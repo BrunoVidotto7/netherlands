@@ -68,6 +68,14 @@ describe('content configuration and bundled local assets', () => {
     expect(EPILOGUE_ROOM.subtitle).toBe('Holanda · Final de Fevereiro');
   });
 
+  it('sets the Sob o Céu em Espiral page title and SVG favicon', () => {
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    expect(html).toContain('<title>Sob o Céu em Espiral</title>');
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg" />');
+    const favicon = readFileSync(resolve(process.cwd(), 'public/favicon.svg'), 'utf8');
+    expect(favicon.trimStart().startsWith('<svg')).toBe(true);
+  });
+
   it('defines 4 authentic Van Gogh letter excerpts with Portuguese translations', () => {
     expect(VAN_GOGH_LETTERS).toHaveLength(4);
     for (const letter of VAN_GOGH_LETTERS) {

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VAN_GOGH_LETTERS } from '../../content/vanGoghLetters';
+import { cssBlock } from '../../test-utils/cssBlock';
 import { VanGoghMargins } from '../VanGoghMargins';
 
 function mockMatchMedia({
@@ -122,9 +123,7 @@ describe('VanGoghMargins', () => {
 
   it('feathers the shared veil to transparency beyond its box instead of clipping it', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8');
-    const start = css.indexOf('.hero-radial-veil::before {');
-    expect(start).toBeGreaterThanOrEqual(0);
-    const veil = css.slice(start, css.indexOf('}', start));
+    const veil = cssBlock(css, '.hero-radial-veil::before {');
     expect(veil).toMatch(/radial-gradient\(\s*closest-side/);
     expect(veil).toMatch(/inset:\s*-/);
     expect(veil).toMatch(/\/ 0\) 100%/);

@@ -51,7 +51,7 @@ describe('GalleryChrome', () => {
       />,
     );
 
-    expect(screen.getByText('AMSTERDAM · VAN GOGH')).toBeInTheDocument();
+    expect(screen.getByText('HOLANDA · VAN GOGH')).toBeInTheDocument();
     expect(screen.getByText(`SALA I / ${EPILOGUE_ROOM.roman}`)).toBeInTheDocument();
 
     const progressbar = screen.getByRole('progressbar');
@@ -232,7 +232,7 @@ describe('GalleryChrome', () => {
   it('fits the top bar on one line on phones, keeping the pause button name', () => {
     const { rerender } = renderChrome({ activeRoom: getRoom('fevereiro').id });
 
-    const brand = screen.getByText('AMSTERDAM · VAN GOGH');
+    const brand = screen.getByText('HOLANDA · VAN GOGH');
     expect(brand).toHaveClass('whitespace-nowrap', 'min-w-0', 'truncate');
     const counter = screen.getByText(`SALA VIII / ${EPILOGUE_ROOM.roman}`);
     expect(counter).toHaveClass('whitespace-nowrap');
