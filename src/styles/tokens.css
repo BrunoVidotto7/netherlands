@@ -165,4 +165,57 @@
     color: var(--color-gold);
     box-shadow: 0 0 24px rgba(240, 194, 89, 0.18);
   }
+
+  /* Gentle organic medallion motion presets */
+  .medallion-motion-drift {
+    animation: medallion-drift 9s ease-in-out infinite;
+  }
+
+  .medallion-motion-lantern {
+    animation: medallion-lantern 6.2s ease-in-out infinite;
+  }
+
+  .medallion-motion-breeze {
+    animation: medallion-breeze 7.6s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .medallion-motion-drift,
+    .medallion-motion-lantern,
+    .medallion-motion-breeze {
+      animation: none;
+    }
+  }
+}
+
+@keyframes medallion-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(0.75deg);
+  }
+}
+
+@keyframes medallion-lantern {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 18px rgba(240, 194, 89, 0.14));
+  }
+  50% {
+    transform: scale(1.014);
+    filter: drop-shadow(0 0 34px rgba(223, 139, 66, 0.34));
+  }
+}
+
+@keyframes medallion-breeze {
+  0%,
+  100% {
+    transform: translate3d(-2px, 0, 0) rotate(-0.5deg);
+  }
+  50% {
+    transform: translate3d(3px, -4px, 0) rotate(0.8deg);
+  }
 }
