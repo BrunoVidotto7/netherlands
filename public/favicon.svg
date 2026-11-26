@@ -1,38 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="sky" cx="42%" cy="34%" r="68%">
-      <stop offset="0%" stop-color="#1c396b" />
-      <stop offset="62%" stop-color="#102140" />
-      <stop offset="100%" stop-color="#081020" />
-    </radialGradient>
-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#f0c259" stop-opacity="0.32" />
-      <stop offset="100%" stop-color="#f0c259" stop-opacity="0" />
-    </radialGradient>
+    <clipPath id="moon">
+      <path d="M 27.65 8.11 A 26 26 0 1 0 55.89 36.35 A 20 20 0 1 1 27.65 8.11 Z" />
+    </clipPath>
   </defs>
-  <circle cx="32" cy="32" r="30" fill="url(#sky)" stroke="#f0c259" stroke-opacity="0.72" stroke-width="1.6" />
-  <circle cx="31" cy="34" r="19" fill="url(#glow)" />
-  <path
-    d="M 15 46 C 21 53 33 55 43 50"
-    fill="none"
-    stroke="#df8b42"
-    stroke-width="2.2"
-    stroke-linecap="round"
-    stroke-opacity="0.85"
-  />
-  <path
-    d="M 11 38 C 10 23 20 15 32 16 C 43 17 50 25 49 36 C 48 45 40 50 30 49 C 22 48 18 41 20 33 C 22 26 28 24 34 25 C 39 26 41 31 39 35 C 37 39 32 40 29 37 C 27 35 28 31 32 32"
-    fill="none"
-    stroke="#f0c259"
-    stroke-width="3.6"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <circle cx="47" cy="17" r="5.5" fill="#f0c259" fill-opacity="0.24" />
-  <path
-    d="M 47 11.5 L 48.3 15.7 L 52.5 17 L 48.3 18.3 L 47 22.5 L 45.7 18.3 L 41.5 17 L 45.7 15.7 Z"
-    fill="#f5ecda"
-  />
-  <circle cx="17" cy="17" r="1.8" fill="#f0c259" />
-  <circle cx="48" cy="46" r="1.4" fill="#f5ecda" fill-opacity="0.85" />
+  <path d="M 27.65 8.11 A 26 26 0 1 0 55.89 36.35 A 20 20 0 1 1 27.65 8.11 Z" fill="#facc15" />
+  <polygon points="64,0 64,64 0,64" fill="#f97316" clip-path="url(#moon)" />
+  <polygon points="45,6 48,16 58,19 48,22 45,32 42,22 32,19 42,16" fill="#38bdf8" />
+  <polygon points="48,16 58,19 48,22 45,32 42,22" fill="#2563eb" />
 </svg>
