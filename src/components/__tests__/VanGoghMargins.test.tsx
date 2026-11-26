@@ -1,4 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VAN_GOGH_LETTERS } from '../../content/vanGoghLetters';
 import { VanGoghMargins } from '../VanGoghMargins';
@@ -116,6 +118,27 @@ describe('VanGoghMargins', () => {
 
     fireEvent.click(firstNote);
     expect(firstNote).toHaveAttribute('data-show-translation', 'false');
+  });
+
+  it('feathers the shared veil to transparency beyond its box instead of clipping it', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8');
+    const start = css.indexOf('.hero-radial-veil::before {');
+    expect(start).toBeGreaterThanOrEqual(0);
+    const veil = css.slice(start, css.indexOf('}', start));
+    expect(veil).toMatch(/radial-gradient\(\s*closest-side/);
+    expect(veil).toMatch(/inset:\s*-/);
+    expect(veil).toMatch(/\/ 0\) 100%/);
+  });
+
+  it('places the translation on the shared feathered veil instead of a box-clipped inline gradient', () => {
+    const { container } = render(<VanGoghMargins />);
+    const translations = container.querySelectorAll<HTMLElement>('[data-translation]');
+
+    expect(translations).toHaveLength(4);
+    for (const translation of translations) {
+      expect(translation).toHaveClass('hero-radial-veil');
+      expect(translation.style.background).toBe('');
+    }
   });
 
   it('pauses active handwriting reveal when paused prop is true and completes fill-and-stop within 14s', () => {

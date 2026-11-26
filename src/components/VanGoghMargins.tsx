@@ -721,17 +721,16 @@ function HandwrittenLetterNote({
       <div
         aria-hidden="true"
         data-translation=""
-        className="font-serif-italic pointer-events-none absolute top-0 left-0 w-full px-2 py-1.5"
+        className="hero-radial-veil font-serif-italic pointer-events-none absolute top-0 left-0 w-full px-2 py-1.5"
         style={{
           textAlign: slot.alignRight ? 'right' : 'left',
           fontSize: `${script.translationEm.toFixed(2)}em`,
           lineHeight: 1.25,
           color: 'var(--color-cream)',
-          background:
-            'radial-gradient(ellipse at center, rgba(8, 16, 32, 0.86) 0%, rgba(8, 16, 32, 0.54) 68%, transparent 100%)',
+          '--veil-alpha': 0.86,
           opacity: showTranslation ? 1 : 0,
           transition: 'opacity 500ms ease',
-        }}
+        } as CSSProperties}
       >
         <p className="m-0">{letter.ptTranslation}</p>
         <p className="font-sans mt-1.5 text-[10px] tracking-[0.14em] uppercase not-italic text-[var(--color-gold)]">

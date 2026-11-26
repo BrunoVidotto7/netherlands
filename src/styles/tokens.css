@@ -62,13 +62,31 @@
     font-weight: 500;
   }
 
-  /* Borderless elliptical midnight mist behind Sala I monumental title */
+  /*
+   * Borderless midnight mist behind text. The gradient lives on a larger
+   * pseudo-element and reaches full transparency before its own edges, so the
+   * text box never clips it into a visible rectangle.
+   */
   .hero-radial-veil {
+    --veil-alpha: 0.72;
+    position: relative;
+    isolation: isolate;
+  }
+
+  .hero-radial-veil::before {
+    content: '';
+    position: absolute;
+    inset: -30% -20%;
+    z-index: -1;
+    pointer-events: none;
     background: radial-gradient(
-      ellipse 68% 52% at 50% 48%,
-      rgba(8, 16, 32, 0.72) 0%,
-      rgba(8, 16, 32, 0.34) 55%,
-      transparent 100%
+      closest-side,
+      rgb(8 16 32 / var(--veil-alpha)) 0%,
+      rgb(8 16 32 / calc(var(--veil-alpha) * 0.9)) 35%,
+      rgb(8 16 32 / calc(var(--veil-alpha) * 0.66)) 55%,
+      rgb(8 16 32 / calc(var(--veil-alpha) * 0.36)) 72%,
+      rgb(8 16 32 / calc(var(--veil-alpha) * 0.12)) 87%,
+      rgb(8 16 32 / 0) 100%
     );
   }
 
