@@ -1,7 +1,11 @@
 import {
   type CSSProperties,
+  type FocusEvent,
   type JSX,
+  type KeyboardEvent,
   type MutableRefObject,
+  type PointerEvent,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -319,6 +323,60 @@ interface RevealLoopOptions {
   nibRef: MutableRefObject<HTMLSpanElement | null>;
 }
 
+interface FrameRunnerParams {
+  delayMs: number;
+  script: LetterScript;
+  elapsedRef: MutableRefObject<number>;
+  doneRef: MutableRefObject<boolean>;
+  progressRef: MutableRefObject<number[]>;
+  lineRefs: MutableRefObject<(HTMLDivElement | null)[]>;
+  nib: HTMLSpanElement | null;
+  setRafId: (id: number) => void;
+}
+
+function createRevealFrameRunner({
+  delayMs,
+  script,
+  elapsedRef,
+  doneRef,
+  progressRef,
+  lineRefs,
+  nib,
+  setRafId,
+}: FrameRunnerParams): (now: number) => void {
+  let lastNow: number | null = null;
+  let boxes: LineBox[] | null = null;
+
+  const step = (now: number): void => {
+    if (lastNow === null) {
+      boxes = measureLineBoxes(script.lines.length, lineRefs);
+    } else {
+      elapsedRef.current += Math.max(0, now - lastNow);
+    }
+    lastNow = now;
+
+    const localElapsed = elapsedRef.current - delayMs;
+    if (localElapsed >= 0 && boxes) {
+      const done = applyRevealFrame(
+        localElapsed,
+        script,
+        boxes,
+        progressRef.current,
+        lineRefs,
+        nib,
+      );
+      if (done) {
+        doneRef.current = true;
+        return;
+      }
+    }
+
+    setRafId(window.requestAnimationFrame(step));
+  };
+
+  return step;
+}
+
 function useRevealLoop({
   active,
   instant,
@@ -351,38 +409,20 @@ function useRevealLoop({
     }
 
     let rafId = 0;
-    let lastNow: number | null = null;
-    let boxes: LineBox[] | null = null;
+    const step = createRevealFrameRunner({
+      delayMs,
+      script,
+      elapsedRef,
+      doneRef,
+      progressRef,
+      lineRefs,
+      nib,
+      setRafId: (id) => {
+        rafId = id;
+      },
+    });
 
-    const frame = (now: number): void => {
-      if (lastNow === null) {
-        lastNow = now;
-        boxes = measureLineBoxes(script.lines.length, lineRefs);
-      } else {
-        elapsedRef.current += Math.max(0, now - lastNow);
-        lastNow = now;
-      }
-
-      const localElapsed = elapsedRef.current - delayMs;
-      if (localElapsed >= 0 && boxes) {
-        const done = applyRevealFrame(
-          localElapsed,
-          script,
-          boxes,
-          progressRef.current,
-          lineRefs,
-          nib,
-        );
-        if (done) {
-          doneRef.current = true;
-          return;
-        }
-      }
-
-      rafId = window.requestAnimationFrame(frame);
-    };
-
-    rafId = window.requestAnimationFrame(frame);
+    rafId = window.requestAnimationFrame(step);
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       if (nib) nib.style.opacity = '0';
@@ -390,23 +430,21 @@ function useRevealLoop({
   }, [active, instant, paused, delayMs, script, lineRefs, nibRef]);
 }
 
-function useMarginEnvironment() {
-  const rootRef = useRef<HTMLDivElement | null>(null);
+function useViewportAndMotion(
+  startedRef: MutableRefObject<boolean>,
+  onSettle: () => void,
+): { isDesktop: boolean; reducedMotion: boolean } {
   const [isDesktop, setIsDesktop] = useState(isDesktopViewport);
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
-  const [heroWidth, setHeroWidth] = useState<number | null>(null);
-  const [delays, setDelays] = useState<number[] | null>(null);
-  const [settled, setSettled] = useState(false);
-  const startedRef = useRef(false);
 
   useEffect(() => {
     const handleViewport = (): void => {
-      if (startedRef.current) setSettled(true);
+      if (startedRef.current) onSettle();
       setIsDesktop(isDesktopViewport());
     };
     const handleMotion = (): void => {
       const reduce = prefersReducedMotion();
-      if (reduce) setSettled(true);
+      if (reduce) onSettle();
       setReducedMotion(reduce);
     };
 
@@ -416,79 +454,191 @@ function useMarginEnvironment() {
       unsubViewport();
       unsubMotion();
     };
-  }, []);
+  }, [startedRef, onSettle]);
+
+  return { isDesktop, reducedMotion };
+}
+
+function observeWidthResize(
+  root: HTMLDivElement,
+  initialWidth: number | null,
+  onWidthChange: (width: number | null) => void,
+): () => void {
+  if (typeof ResizeObserver !== 'function') return () => {};
+
+  let current = initialWidth;
+  let timeoutId = 0;
+  const observer = new ResizeObserver(() => {
+    window.clearTimeout(timeoutId);
+    timeoutId = window.setTimeout(() => {
+      const next = quantiseWidth(root.clientWidth);
+      if (next === current) return;
+      current = next;
+      onWidthChange(next);
+    }, RESIZE_DEBOUNCE_MS);
+  });
+
+  observer.observe(root);
+  return () => {
+    window.clearTimeout(timeoutId);
+    observer.disconnect();
+  };
+}
+
+function useHeroWidthMeasurement(
+  rootRef: MutableRefObject<HTMLDivElement | null>,
+  startedRef: MutableRefObject<boolean>,
+  onSettle: () => void,
+): number | null {
+  const [heroWidth, setHeroWidth] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
 
-    let current = quantiseWidth(root.clientWidth);
-    setHeroWidth(current);
-    if (typeof ResizeObserver !== 'function') return undefined;
+    const initial = quantiseWidth(root.clientWidth);
+    setHeroWidth(initial);
 
-    let timeoutId = 0;
-    const observer = new ResizeObserver(() => {
-      window.clearTimeout(timeoutId);
-      timeoutId = window.setTimeout(() => {
-        const next = quantiseWidth(root.clientWidth);
-        if (next === current) return;
-        current = next;
-        if (startedRef.current) setSettled(true);
-        setHeroWidth(next);
-      }, RESIZE_DEBOUNCE_MS);
+    return observeWidthResize(root, initial, (next) => {
+      if (startedRef.current) onSettle();
+      setHeroWidth(next);
     });
+  }, [rootRef, startedRef, onSettle]);
 
-    observer.observe(root);
-    return () => {
-      window.clearTimeout(timeoutId);
+  return heroWidth;
+}
+
+function observeInertRemoval(root: HTMLDivElement, onClear: () => void): () => void {
+  if (typeof MutationObserver !== 'function') return () => {};
+
+  const observer = new MutationObserver(() => {
+    if (!root.closest('[inert]')) {
       observer.disconnect();
-    };
-  }, []);
+      onClear();
+    }
+  });
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['inert'],
+    subtree: true,
+  });
+
+  return () => observer.disconnect();
+}
+
+function useInertStartGate(
+  rootRef: MutableRefObject<HTMLDivElement | null>,
+  reducedMotion: boolean,
+  onStarted: () => void,
+): number[] | null {
+  const [delays, setDelays] = useState<number[] | null>(null);
 
   useEffect(() => {
     if (reducedMotion) return undefined;
     const root = rootRef.current;
     if (!root) return undefined;
 
-    let observer: MutationObserver | null = null;
-    let cancelFontWait: (() => void) | null = null;
+    let cancelObserver = () => {};
+    let cancelFontWait = () => {};
 
     const start = (): void => {
-      observer?.disconnect();
-      observer = null;
+      cancelObserver();
       cancelFontWait = waitForHandwritingFont(() => {
-        startedRef.current = true;
+        onStarted();
         setDelays(letterDelays());
       });
     };
 
     if (!root.closest('[inert]')) {
       start();
-    } else if (typeof MutationObserver === 'function') {
-      observer = new MutationObserver(() => {
-        if (!root.closest('[inert]')) start();
-      });
-      observer.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['inert'],
-        subtree: true,
-      });
+    } else {
+      cancelObserver = observeInertRemoval(root, start);
     }
 
     return () => {
-      observer?.disconnect();
-      cancelFontWait?.();
+      cancelObserver();
+      cancelFontWait();
     };
-  }, [reducedMotion]);
+  }, [rootRef, reducedMotion, onStarted]);
+
+  return delays;
+}
+
+function useTranslationVisibility() {
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [keyboardShown, setKeyboardShown] = useState(false);
+  const lastPointerType = useRef('mouse');
+
+  const handlers = {
+    onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+      lastPointerType.current = event.pointerType || 'mouse';
+    },
+    onMouseEnter: () => {
+      if (lastPointerType.current !== 'touch') setHovered(true);
+    },
+    onMouseLeave: () => setHovered(false),
+    onFocus: (event: FocusEvent<HTMLDivElement>) => {
+      if (isFocusVisible(event.currentTarget)) setKeyboardShown(true);
+    },
+    onBlur: () => setKeyboardShown(false),
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        setKeyboardShown((value) => !value);
+      }
+    },
+    onClick: () => {
+      setPinned((value) => !value);
+      lastPointerType.current = 'mouse';
+    },
+  };
 
   return {
-    rootRef,
-    isDesktop,
-    heroWidth,
-    active: delays !== null,
-    delays,
-    instant: reducedMotion || settled,
+    showTranslation: hovered || pinned || keyboardShown,
+    handlers,
   };
+}
+
+interface WrittenLineRowProps {
+  written: WrittenLine;
+  instant: boolean;
+  setRef: (node: HTMLDivElement | null) => void;
+}
+
+function WrittenLineRow({ written, instant, setRef }: WrittenLineRowProps): JSX.Element {
+  return (
+    <div
+      ref={setRef}
+      data-line=""
+      style={{
+        width: 'fit-content',
+        whiteSpace: 'pre',
+        lineHeight: LINE_HEIGHT,
+        transformOrigin: '0 60%',
+        marginLeft: `${written.style.indentPct.toFixed(1)}%`,
+        transform: `rotate(${written.style.rotationDeg.toFixed(2)}deg)`,
+        opacity: Number(written.style.opacity.toFixed(2)),
+        fontSize: `${written.style.sizeFactor.toFixed(2)}em`,
+        clipPath: instant ? undefined : HIDDEN_CLIP,
+      }}
+    >
+      {[...written.text].map((char, charIndex) => {
+        const jitter = written.chars[charIndex];
+        return (
+          <span
+            key={charIndex}
+            style={{
+              display: 'inline-block',
+              transform: `translateY(${jitter.dy.toFixed(2)}px) rotate(${jitter.rotationDeg.toFixed(1)}deg)`,
+            }}
+          >
+            {char === ' ' ? '\u00a0' : char}
+          </span>
+        );
+      })}
+    </div>
+  );
 }
 
 interface HandwrittenLetterNoteProps {
@@ -518,16 +668,11 @@ function HandwrittenLetterNote({
     () => prepareLetterScript(letter, slot.maxLines, widthPx, fontPx, seed),
     [letter, slot.maxLines, widthPx, fontPx, seed],
   );
-  const [hovered, setHovered] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const [keyboardShown, setKeyboardShown] = useState(false);
-  const lastPointerType = useRef('mouse');
+  const { showTranslation, handlers } = useTranslationVisibility();
   const lineRefs = useRef<(HTMLDivElement | null)[]>([]);
   const nibRef = useRef<HTMLSpanElement | null>(null);
 
   useRevealLoop({ active, instant, paused, delayMs, script, lineRefs, nibRef });
-
-  const showTranslation = hovered || pinned || keyboardShown;
 
   return (
     <div
@@ -546,27 +691,7 @@ function HandwrittenLetterNote({
         transform: `rotate(${slot.rotationDeg}deg)`,
         transformOrigin: '50% 0',
       }}
-      onPointerDown={(event) => {
-        lastPointerType.current = event.pointerType || 'mouse';
-      }}
-      onMouseEnter={() => {
-        if (lastPointerType.current !== 'touch') setHovered(true);
-      }}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={(event) => {
-        if (isFocusVisible(event.currentTarget)) setKeyboardShown(true);
-      }}
-      onBlur={() => setKeyboardShown(false)}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          setKeyboardShown((value) => !value);
-        }
-      }}
-      onClick={() => {
-        setPinned((value) => !value);
-        lastPointerType.current = 'mouse';
-      }}
+      {...handlers}
     >
       <div
         aria-hidden="true"
@@ -581,39 +706,14 @@ function HandwrittenLetterNote({
         }}
       >
         {script.lines.map((written, index) => (
-          <div
+          <WrittenLineRow
             key={index}
-            ref={(node) => {
+            written={written}
+            instant={instant}
+            setRef={(node) => {
               lineRefs.current[index] = node;
             }}
-            data-line=""
-            style={{
-              width: 'fit-content',
-              whiteSpace: 'pre',
-              lineHeight: LINE_HEIGHT,
-              transformOrigin: '0 60%',
-              marginLeft: `${written.style.indentPct.toFixed(1)}%`,
-              transform: `rotate(${written.style.rotationDeg.toFixed(2)}deg)`,
-              opacity: Number(written.style.opacity.toFixed(2)),
-              fontSize: `${written.style.sizeFactor.toFixed(2)}em`,
-              clipPath: instant ? undefined : HIDDEN_CLIP,
-            }}
-          >
-            {[...written.text].map((char, charIndex) => {
-              const jitter = written.chars[charIndex];
-              return (
-                <span
-                  key={charIndex}
-                  style={{
-                    display: 'inline-block',
-                    transform: `translateY(${jitter.dy.toFixed(2)}px) rotate(${jitter.rotationDeg.toFixed(1)}deg)`,
-                  }}
-                >
-                  {char === ' ' ? '\u00a0' : char}
-                </span>
-              );
-            })}
-          </div>
+          />
         ))}
         <span ref={nibRef} style={NIB_STYLE} data-nib="" />
       </div>
@@ -653,7 +753,21 @@ function getMobileSlotIndex(letter: VanGoghLetterExcerpt): number {
  * removal before beginning the ~14s fill-and-stop reveal.
  */
 export function VanGoghMargins({ paused = false }: VanGoghMarginsProps): JSX.Element {
-  const { rootRef, isDesktop, heroWidth, active, delays, instant } = useMarginEnvironment();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const startedRef = useRef(false);
+  const [settled, setSettled] = useState(false);
+
+  const markSettled = useCallback(() => setSettled(true), []);
+  const markStarted = useCallback(() => {
+    startedRef.current = true;
+  }, []);
+
+  const { isDesktop, reducedMotion } = useViewportAndMotion(startedRef, markSettled);
+  const heroWidth = useHeroWidthMeasurement(rootRef, startedRef, markSettled);
+  const delays = useInertStartGate(rootRef, reducedMotion, markStarted);
+
+  const active = delays !== null;
+  const instant = reducedMotion || settled;
   const frameWidth = isDesktop ? 1440 : 390;
   const baseFontPx = isDesktop ? 27 : 20;
   const width = heroWidth ?? frameWidth;
