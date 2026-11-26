@@ -18,9 +18,14 @@ export type RoomImageKey =
   | 'cafeTerrace'
   | 'amsterdamKeizersgrachtNight'
   | 'nightCafe'
-  | 'amsterdamNoordNight'
+  | 'amsterdamRedLightNight'
   | 'almondBlossom'
-  | 'amsterdamWinterCanal';
+  | 'amsterdamWinterCanal'
+  | 'nightPista'
+  | 'nightArrastao'
+  | 'nightBanco'
+  | 'nightEscada'
+  | 'nightCabine';
 
 export const ROOM_IMAGES: Record<RoomImageKey, string> = {
   starryNight: '/images/starry-night.webp',
@@ -40,9 +45,14 @@ export const ROOM_IMAGES: Record<RoomImageKey, string> = {
   cafeTerrace: '/images/cafe-terrace.webp',
   amsterdamKeizersgrachtNight: '/images/amsterdam-keizersgracht-night.webp',
   nightCafe: '/images/night-cafe.webp',
-  amsterdamNoordNight: '/images/amsterdam-noord-night.webp',
+  amsterdamRedLightNight: '/images/amsterdam-red-light-night.webp',
   almondBlossom: '/images/almond-blossom.webp',
   amsterdamWinterCanal: '/images/amsterdam-winter-canal.webp',
+  nightPista: '/images/madrugada-01-pista.webp',
+  nightArrastao: '/images/madrugada-02-arrastao.webp',
+  nightBanco: '/images/madrugada-03-banco.webp',
+  nightEscada: '/images/madrugada-04-escada.webp',
+  nightCabine: '/images/madrugada-05-cabine.webp',
 };
 
 export const ALL_PRELOAD_IMAGES: readonly string[] = Object.values(ROOM_IMAGES);

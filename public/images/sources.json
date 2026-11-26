@@ -179,29 +179,99 @@
     "edits": "Exposure +0.35 EV, shadows lifted, saturation 1.06, contrast 1.03 (Core Image)"
   },
   {
-    "file": "amsterdam-noord-night.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:A%27DAM_lookout_and_Eye_Film_Museum_in_Amsterdam.jpg",
-    "author": "GillyBerlin",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "amsterdam-red-light-night.webp",
+    "source": "Image provided directly by Bruno (pasted in session, 2026-11-26); original post unknown",
+    "author": "Unknown",
+    "license": "All rights reserved (private, offline use)",
     "originalSize": [
-      4710,
-      3992
-    ],
-    "downloadSize": [
-      1920,
-      1627
+      1600,
+      1027
     ],
     "crop": [
-      293,
+      337,
       0,
-      1627,
-      1627
+      1027,
+      1027
+    ],
+    "finalSize": [
+      1027,
+      1027
+    ],
+    "changes": "Private, offline personal site only (owner request); no visible watermark. Square crop centred on the canal's vanishing point (bridge), WebP quality 86 conversion."
+  },
+  {
+    "file": "madrugada-01-pista.webp",
+    "source": "Image provided directly by Bruno (pasted in session, 2026-11-26); original post unknown",
+    "author": "Unknown",
+    "license": "All rights reserved (private, offline use)",
+    "originalSize": [
+      1920,
+      1279
     ],
     "finalSize": [
       1600,
-      1600
+      1066
     ],
-    "changes": "Square crop and WebP quality 84 conversion; derivative retains the source license."
+    "changes": "Private, offline personal site only (owner request); no visible watermark. Aspect ratio kept, longest side at most 1600px, WebP quality 82 conversion."
+  },
+  {
+    "file": "madrugada-02-arrastao.webp",
+    "source": "Image provided directly by Bruno (pasted in session, 2026-11-26); original post unknown",
+    "author": "Unknown",
+    "license": "All rights reserved (private, offline use)",
+    "originalSize": [
+      735,
+      488
+    ],
+    "finalSize": [
+      735,
+      488
+    ],
+    "changes": "Private, offline personal site only (owner request); no visible watermark. Aspect ratio kept, longest side at most 1600px, WebP quality 82 conversion."
+  },
+  {
+    "file": "madrugada-03-banco.webp",
+    "source": "Image provided directly by Bruno (pasted in session, 2026-11-26); original post unknown",
+    "author": "Unknown",
+    "license": "All rights reserved (private, offline use)",
+    "originalSize": [
+      1024,
+      576
+    ],
+    "finalSize": [
+      1024,
+      576
+    ],
+    "changes": "Private, offline personal site only (owner request); no visible watermark. Aspect ratio kept, longest side at most 1600px, WebP quality 82 conversion."
+  },
+  {
+    "file": "madrugada-04-escada.webp",
+    "source": "Image provided directly by Bruno (pasted in session, 2026-11-26); original post unknown",
+    "author": "Unknown",
+    "license": "All rights reserved (private, offline use)",
+    "originalSize": [
+      799,
+      1199
+    ],
+    "finalSize": [
+      799,
+      1199
+    ],
+    "changes": "Private, offline personal site only (owner request); no visible watermark. Aspect ratio kept, longest side at most 1600px, WebP quality 82 conversion."
+  },
+  {
+    "file": "madrugada-05-cabine.webp",
+    "source": "Image provided directly by Bruno (pasted in session, 2026-11-26); original post unknown",
+    "author": "Unknown",
+    "license": "All rights reserved (private, offline use)",
+    "originalSize": [
+      2457,
+      1383
+    ],
+    "finalSize": [
+      1600,
+      901
+    ],
+    "changes": "Private, offline personal site only (owner request); no visible watermark. Aspect ratio kept, longest side at most 1600px, WebP quality 82 conversion."
   }
 ]

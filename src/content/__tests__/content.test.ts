@@ -66,7 +66,7 @@ describe('content configuration and bundled local assets', () => {
   });
 
   it('resolves all preloaded local WebP images in public/images/', () => {
-    expect(ALL_PRELOAD_IMAGES).toHaveLength(20);
+    expect(ALL_PRELOAD_IMAGES).toHaveLength(25);
     for (const url of ALL_PRELOAD_IMAGES) {
       expect(url.startsWith('/images/')).toBe(true);
       expect(url.endsWith('.webp')).toBe(true);
@@ -79,7 +79,7 @@ describe('content configuration and bundled local assets', () => {
   it('bundles square extension images between 1000 and 1600 pixels', () => {
     const keys = [
       'stillLifeApples', 'nightCafe', 'foodStroopwafel', 'foodPoffertjes', 'foodAppeltaart',
-      'foodTompouce', 'foodFriet', 'amsterdamNoordNight',
+      'foodTompouce', 'foodFriet', 'amsterdamRedLightNight',
     ] as const satisfies readonly RoomImageKey[];
     for (const key of keys) {
       const size = readWebpSize(readFileSync(resolve(process.cwd(), 'public', ROOM_IMAGES[key].slice(1))));

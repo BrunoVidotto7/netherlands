@@ -118,7 +118,8 @@ Comportamento desejado:
 - **Segundo medalhão:** foto **arquitetônica, sem pessoas**, da Amsterdam industrial noturna (ex.: galpões / estaleiro em Amsterdam-Noord à noite). Precisa passar no crivo de qualidade.
 - **Céu:** ao atravessar esta sala, *A Noite Estrelada* se tinge com o **vermelho e verde** do *Café Noturno* (nova uniform no shader, ex.: `uNightCafeTint`, curva 0 → pico → 0 ao longo da sala, como `almondTint`). Fora da sala, volta ao normal. Respeita `Pausar céu` e reduced motion (valor aplicado sem animação).
 - **Linhas douradas pulsando:** anéis/ondas orbitais dourados que "respiram" num andamento de techno (~124 BPM), **em silêncio**. Apenas `opacity`/`transform` (compositor), nunca `filter` animado; sem flashes (ver anti-objetivos). Param com `paused` ou reduced motion.
-- **Texto-piscadela:** prosa curta e leve sobre noites sem hora para acabar, galpões em Noord, a cidade onde **"liberdade, consentimento e zero julgamento"** são regra da casa — e "o resto a gente descobre juntos". Nunca descritivo.
+- **Texto-piscadela:** prosa curta e leve sobre noites sem hora para acabar, galpões em Noord, a cidade onde **"liberdade, consentimento e zero julgamento"** são regra da casa. Nunca descritivo.
+- **Coleção da madrugada (decisão do Bruno, 2026-11-26):** depois do texto, cinco fotos escolhidas por ele, que passam com um clique na foto ou nas setas (contador "1 / 5", volta ao início). Sobre a foto, um ⚤ dourado bem sutil, estático e sem brilho. O medalhão ao lado do Café Noturno passa a ser a foto do canal do Red Light District (De Wallen), no lugar de Noord, e a linha "ADE em outubro · galpões de Noord · a balsa de volta ao amanhecer" sai.
 - **Interação opcional** (fica a critério do construtor, se couber bem): um toggle em pílula tipo "Apagar as luzes" que intensifica o pulso dourado e o tingimento — sempre dentro dos limites de segurança.
 
 ### 5.4 Coreografia e navegação

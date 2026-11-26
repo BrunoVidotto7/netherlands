@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NIGHT_PHOTOS } from '../../../content/nightPhotos';
 import { getRoom, ROOM_IMAGES } from '../../../content/rooms';
 import { PULSE_PERIOD_MS, PULSE_RING_DELAYS_MS, PULSE_STROKE_OPACITY } from '../../../lib/technoPulse';
 import { cssBlock } from '../../../test-utils/cssBlock';
@@ -24,7 +25,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const rings = (): HTMLElement[] => screen.getAllByTestId('techno-pulse-ring');
 
 describe('SalaMadrugada', () => {
-  it('pairs the Night Café painting with the Noord photo carrying the pulse', () => {
+  it('pairs the Night Café painting with the Red Light canal photo carrying the pulse', () => {
     const { container } = render(<SalaMadrugada />);
     const room = getRoom('madrugada');
     expect(room.title).toBe('Depois da Meia-Noite');
@@ -33,22 +34,24 @@ describe('SalaMadrugada', () => {
     expect(screen.getByText(`SALA ${room.roman} · LE CAFÉ DE NUIT`)).toBeInTheDocument();
     expect(container.querySelector(`img[src="${ROOM_IMAGES.nightCafe}"]`)?.closest('[data-medallion-size]'))
       .toHaveAttribute('data-medallion-size', 'lg');
-    const noord = container.querySelector(`img[src="${ROOM_IMAGES.amsterdamNoordNight}"]`)?.closest('[data-medallion-size]');
-    expect(noord).toHaveAttribute('data-medallion-size', 'md');
-    expect(noord?.querySelector('[data-testid="techno-pulse-overlay"]')).not.toBeNull();
+    const redLight = container.querySelector(`img[src="${ROOM_IMAGES.amsterdamRedLightNight}"]`)?.closest('[data-medallion-size]');
+    expect(redLight).toHaveAttribute('data-medallion-size', 'md');
+    expect(redLight?.querySelector('[data-testid="techno-pulse-overlay"]')).not.toBeNull();
   });
 
   it('winks at the free city with the approved house rule', () => {
     render(<SalaMadrugada />);
     const wink = screen.getByTestId('madrugada-wink');
     expect(wink).toHaveTextContent(/liberdade, consentimento e zero julgamento/i);
-    expect(wink).toHaveTextContent('o resto a gente descobre juntos');
+    expect(wink.textContent?.trim()).toMatch(/são regra da casa\.$/);
+    expect(wink).not.toHaveTextContent(/descobre juntos/i);
+    expect(document.body).not.toHaveTextContent(/ADE em outubro/i);
   });
 
   it('never renders graphic terms or real club names', () => {
     const { container } = render(<SalaMadrugada />);
     const room = getRoom('madrugada');
-    const alts = Array.from(container.querySelectorAll('img'), (img) => img.alt);
+    const alts = [...Array.from(container.querySelectorAll('img'), (img) => img.alt), ...NIGHT_PHOTOS.map((p) => p.alt)];
     const corpus = [container.textContent, ...alts, room.title, room.subtitle, room.prose].join(' ');
     expect(corpus).not.toMatch(GRAPHIC);
     expect(corpus).not.toMatch(REAL_CLUBS);
@@ -105,7 +108,7 @@ describe('SalaMadrugada', () => {
     expect(overlay).toHaveAttribute('data-intensified', 'true');
     expect(rings()[0].style.getPropertyValue('--pulse-mix')).toBe(`${Math.round(PULSE_STROKE_OPACITY.intensified * 100)}%`);
     expect(rings().map((ring) => [ring.style.animationDuration, ring.style.animationDelay])).toEqual(timing);
-    const images = container.querySelectorAll('img');
+    const images = container.querySelectorAll('[data-medallion-size] img');
     expect(images).toHaveLength(2);
     images.forEach((img) => expect(img).toHaveClass('opacity-60'));
     expect(console.info).toHaveBeenCalledWith({ event: 'madrugada_lights', outcome: 'success', lightsOff: true });
@@ -114,12 +117,70 @@ describe('SalaMadrugada', () => {
   it('reports a failed medallion asset with its cause and room', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { container } = render(<SalaMadrugada />);
-    const img = container.querySelector(`img[src="${ROOM_IMAGES.amsterdamNoordNight}"]`) as HTMLImageElement;
+    const img = container.querySelector(`img[src="${ROOM_IMAGES.amsterdamRedLightNight}"]`) as HTMLImageElement;
     fireEvent.error(img);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith({
       event: 'room_image', outcome: 'failure', room: 'madrugada', cause: 'image_load',
-      asset: ROOM_IMAGES.amsterdamNoordNight,
+      asset: ROOM_IMAGES.amsterdamRedLightNight,
+    });
+  });
+
+  describe('night photo collection', () => {
+    const shown = (): HTMLImageElement => screen.getByTestId('night-photo-frame').querySelector('img') as HTMLImageElement;
+
+    it('starts on the crowded dance floor and shows the position', () => {
+      render(<SalaMadrugada />);
+      expect(NIGHT_PHOTOS).toHaveLength(5);
+      expect(shown()).toHaveAttribute('src', ROOM_IMAGES[NIGHT_PHOTOS[0].image]);
+      expect(shown()).toHaveAttribute('alt', NIGHT_PHOTOS[0].alt);
+      expect(screen.getByTestId('night-photo-counter')).toHaveTextContent('1 / 5');
+    });
+
+    it('lays a faint golden ⚤ over the photo, static and without glow', () => {
+      render(<SalaMadrugada />);
+      const mark = screen.getByTestId('night-photo-mark');
+      expect(screen.getByTestId('night-photo-frame')).toContainElement(mark);
+      expect(mark).toHaveAttribute('aria-hidden', 'true');
+      expect(mark).toHaveClass('night-photo-mark');
+      expect(mark.querySelectorAll('circle')).toHaveLength(2);
+      expect(mark.closest('.golden-line-glow')).toBeNull();
+      const rule = cssBlock(css, '.night-photo-mark {');
+      expect(rule).toMatch(/opacity:\s*0\.[0-4]/);
+      expect(rule).toContain('pointer-events: none');
+      expect(rule).not.toContain('filter');
+      expect(rule).not.toContain('animation');
+    });
+
+    it('advances on a click on the photo or the arrow and wraps back to the first', () => {
+      render(<SalaMadrugada />);
+      for (let i = 1; i < NIGHT_PHOTOS.length; i += 1) {
+        fireEvent.click(screen.getByTestId('night-photo-frame'));
+        expect(shown()).toHaveAttribute('src', ROOM_IMAGES[NIGHT_PHOTOS[i].image]);
+        expect(screen.getByTestId('night-photo-counter')).toHaveTextContent(`${i + 1} / 5`);
+      }
+      fireEvent.click(screen.getByRole('button', { name: 'Próxima foto' }));
+      expect(shown()).toHaveAttribute('src', ROOM_IMAGES[NIGHT_PHOTOS[0].image]);
+      expect(console.info).toHaveBeenLastCalledWith({ event: 'night_photo', outcome: 'success', photo: 1 });
+    });
+
+    it('goes back with the previous arrow, wrapping to the last', () => {
+      render(<SalaMadrugada />);
+      fireEvent.click(screen.getByRole('button', { name: 'Foto anterior' }));
+      expect(shown()).toHaveAttribute('src', ROOM_IMAGES[NIGHT_PHOTOS[4].image]);
+      expect(screen.getByTestId('night-photo-counter')).toHaveTextContent('5 / 5');
+      expect(console.info).toHaveBeenCalledTimes(1);
+      expect(console.info).toHaveBeenCalledWith({ event: 'night_photo', outcome: 'success', photo: 5 });
+    });
+
+    it('reports a failed collection photo with its room', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      render(<SalaMadrugada />);
+      fireEvent.error(shown());
+      expect(warn).toHaveBeenCalledWith({
+        event: 'room_image', outcome: 'failure', room: 'madrugada', cause: 'image_load',
+        asset: ROOM_IMAGES[NIGHT_PHOTOS[0].image],
+      });
     });
   });
 });

@@ -288,7 +288,61 @@
     transition: transform 150ms ease-out;
   }
 
+  /* Madrugada photo collection: blurred copy of the photo behind it fills the 3:2 frame. */
+  .night-photo-frame {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 48rem;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
+    border-radius: 1rem;
+    background-color: var(--color-midnight);
+    background-position: center;
+    background-size: cover;
+    cursor: pointer;
+  }
+
+  .night-photo-frame::before {
+    content: '';
+    position: absolute;
+    inset: -2rem;
+    z-index: -1;
+    background: inherit;
+    filter: blur(28px) brightness(0.4);
+  }
+
+  .night-photo-frame:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 4px;
+  }
+
+  .night-photo-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    animation: night-photo-in 400ms ease-out;
+  }
+
+  .night-photo-mark {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 42%;
+    height: 42%;
+    opacity: 0.28;
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .night-photo-image {
+      animation: none;
+    }
+
     .techno-pulse-ring {
       animation: none;
     }
@@ -363,5 +417,14 @@
   50% {
     opacity: 1;
     transform: scale(1.03);
+  }
+}
+
+@keyframes night-photo-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
