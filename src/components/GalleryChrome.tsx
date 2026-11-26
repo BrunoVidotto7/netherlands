@@ -1,5 +1,9 @@
+import type { CSSProperties } from 'react';
 import { EPILOGUE_ROOM, ROOMS, getRoom, type RoomId, type RoomMeta } from '../content/rooms';
 import { canJumpToRoom } from '../lib/navigationState';
+import { clampProgress, riderWheelDegrees } from '../lib/progressRider';
+import { prefersReducedMotion } from '../lib/reducedMotion';
+import { OmafietsRider } from './svg/OmafietsRider';
 
 export interface GalleryChromeProps {
   activeRoom: RoomId;
@@ -16,11 +20,15 @@ function getRoomMeta(activeRoom: RoomId): RoomMeta {
 }
 
 function normalizeProgressPercent(value: number): number {
-  if (!Number.isFinite(value)) {
-    return 0;
-  }
-  const clamped = Math.max(0, Math.min(1, value));
-  return Math.round(clamped * 100);
+  return Math.round(clampProgress(value) * 100);
+}
+
+function SkyToggleIcon({ paused }: { paused: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 sm:hidden" fill="currentColor">
+      {paused ? <path d="M3 1.5 L10.5 6 L3 10.5 Z" /> : <path d="M2.5 1.5 H5 V10.5 H2.5 Z M7 1.5 H9.5 V10.5 H7 Z" />}
+    </svg>
+  );
 }
 
 function getDotColorClass(isActive: boolean, unlocked: boolean): string {
@@ -88,8 +96,8 @@ function ChapterDot({ room, isActive, unlocked, onNavigate }: ChapterDotProps) {
 }
 
 /**
- * Translucent nocturnal gallery header bar with 1px progress hairline, sky motion
- * toggle pill, and spoiler-protected right-edge chapter dots.
+ * Translucent nocturnal gallery header bar with 1px progress hairline ridden by a
+ * golden omafiets, sky motion toggle pill, and spoiler-protected right-edge chapter dots.
  */
 export function GalleryChrome({
   activeRoom,
@@ -101,29 +109,44 @@ export function GalleryChrome({
 }: GalleryChromeProps) {
   const currentRoom = getRoomMeta(activeRoom);
   const progressPercent = normalizeProgressPercent(scrollProgress);
+  const skyToggleLabel = paused ? 'Animar céu' : 'Pausar céu';
 
   return (
     <>
       <header className="fixed top-0 right-0 left-0 z-40 border-b border-[var(--color-hairline)] bg-[var(--color-glass-dark)] backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <span className="eyebrow-label tracking-[0.2em] text-[var(--color-cream)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 pt-2.5 pb-[calc(16px+0.5rem)] sm:gap-4 sm:px-6 sm:pt-3 sm:pb-[calc(18px+0.625rem)]">
+          <span className="eyebrow-label min-w-0 truncate whitespace-nowrap tracking-[0.2em] text-[var(--color-cream)] max-sm:text-[0.625rem] max-sm:tracking-[0.14em]">
             AMSTERDAM · VAN GOGH
           </span>
 
-          <div className="flex items-center gap-3 sm:gap-5">
-            <span className="eyebrow-label text-[var(--color-cream-muted)]">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-5">
+            <span className="eyebrow-label whitespace-nowrap text-[var(--color-cream-muted)] max-sm:text-[0.625rem]">
               {`SALA ${currentRoom.roman} / ${EPILOGUE_ROOM.roman}`}
             </span>
 
             <button
               type="button"
               aria-pressed={paused}
+              aria-label={skyToggleLabel}
               onClick={onTogglePause}
               style={{ borderRadius: '999px' }}
-              className="btn-pill btn-pill-ghost rounded-full px-3.5 py-1.5 text-[0.6875rem]"
+              className="btn-pill btn-pill-ghost h-8 w-8 rounded-full p-0 text-[0.6875rem] whitespace-nowrap sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5"
             >
-              {paused ? 'Animar céu' : 'Pausar céu'}
+              <SkyToggleIcon paused={paused} />
+              <span className="hidden sm:inline">{skyToggleLabel}</span>
             </button>
+          </div>
+        </div>
+
+        <div className="progress-rider-lane" aria-hidden="true" data-testid="progress-rider-lane">
+          <div
+            className="progress-rider"
+            data-testid="progress-rider"
+            style={{ '--rider-progress': String(clampProgress(scrollProgress)) } as CSSProperties}
+          >
+            <div className="absolute bottom-0 left-0 w-[var(--rider-w)]">
+              <OmafietsRider wheelDegrees={riderWheelDegrees(scrollProgress, prefersReducedMotion())} />
+            </div>
           </div>
         </div>
 

@@ -250,9 +250,55 @@
     animation: techno-pulse 1452ms ease-in-out infinite;
   }
 
+  /*
+   * Omafiets riding the progress hairline: the mover spans the track, so 100% is the
+   * track width and the bike's left edge sits at p·(track − bike), keeping the fill tip
+   * inside the bike. Only transforms move; never a filter.
+   */
+  .progress-rider-lane {
+    --rider-w: 24px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    height: 16px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  @media (min-width: 640px) {
+    .progress-rider-lane {
+      --rider-w: 28px;
+      height: 18px;
+    }
+  }
+
+  .progress-rider {
+    position: absolute;
+    inset: 0;
+    transform: translate3d(calc(var(--rider-progress, 0) * (100% - var(--rider-w))), 0, 0);
+    transition: transform 150ms ease-out;
+    will-change: transform;
+  }
+
+  .progress-rider-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: rotate(var(--rider-wheel-turn, 0deg));
+    transition: transform 150ms ease-out;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .techno-pulse-ring {
       animation: none;
+    }
+
+    .progress-rider {
+      transition: none;
+    }
+
+    .progress-rider-wheel {
+      transform: none;
     }
 
     .medallion-motion-drift,
