@@ -126,6 +126,18 @@ Comportamento desejado:
 - `almondTint` continua só em Fevereiro; `nightCafeTint` só em Depois da Meia-Noite. As funções de nível do fundo continuam **puras** em função do scroll (decisão de revisão anterior: nenhum valor escrito por duas fontes).
 - O preloader passa a incluir as imagens novas (via `ALL_PRELOAD_IMAGES`), mantendo o teto de 5s.
 
+### 5.5 A bicicleta dourada na barra de progresso
+
+Pedido do Bruno: "tá faltando as bikes!". Ele escolheu entre três opções (bike na barra de progresso, sala própria, ou ambas) a **bike acompanhando a visita inteira, sem sala própria**.
+
+- A linha fina de progresso da barra superior (`GalleryChrome`, hoje um hairline dourado que cresce com `scrollProgress`) vira um **canal**. Uma pequena **bicicleta holandesa clássica (*omafiets*) em traço dourado** pedala sobre ela, na posição da ponta do progresso, de 0% a 100% do scroll.
+- As rodas giram **proporcionalmente à distância percorrida no scroll**, sem animação autônoma. Por isso continua coerente com `prefers-reduced-motion`. Sob reduced motion as rodas podem ficar paradas e a bike só se desloca.
+- Opcional, a critério do construtor: a bike vira para a esquerda quando o scroll volta para cima.
+- **Desempenho:** a posição usa só `transform`, sem re-render por frame além do que `scrollProgress` já causa (quantizado em 0,005). O brilho dourado (`drop-shadow`) **não** vai no elemento que se move. Pode ir num traço estático, ou o brilho pode ser omitido na bike.
+- Decorativa: `aria-hidden`, sem foco, sem capturar cliques. Não pode cobrir o contador `SALA X / IX` nem o botão `Pausar céu`. Em 375px ela é pequena (cerca de 22–28px de largura) e a barra não pode quebrar em duas linhas por causa dela.
+- Nada de clichê: é só o traço da bicicleta, sem bandeira, moinho ou tulipa.
+- **Barra superior no celular** *(decisão do Claude)*: hoje, em 375px, `AMSTERDAM · VAN GOGH`, `SALA III / VII` e `PAUSAR CÉU` já quebram em duas linhas cada (problema anterior a esta extensão). Como a bike vive nessa barra, a barra é corrigida junto para caber em uma linha no celular, por exemplo com texto menor, contador compacto ou o botão de pausa só com ícone e `aria-label`.
+
 ---
 
 ## 6. O que fica com o construtor
