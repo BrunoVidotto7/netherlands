@@ -1,10 +1,10 @@
 import { useState, type JSX } from 'react';
-import { ROOMS, ROOM_IMAGES } from '../../content/rooms';
+import { getRoom, ROOM_IMAGES } from '../../content/rooms';
 import { CircularMedallion } from '../CircularMedallion';
 import { BedroomPerspectiveOverlay } from '../svg/BedroomPerspectiveOverlay';
 import { RoomSection } from './RoomSection';
 
-const ROOM_IV = ROOMS[3];
+const ROOM_IV = getRoom('casa');
 
 /**
  * Sala IV (`#casa`): unites Van Gogh's `Bedroom in Arles` with real photography

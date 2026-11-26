@@ -1,30 +1,30 @@
 import { useState, type JSX } from 'react';
-import { ROOMS, ROOM_IMAGES } from '../../content/rooms';
+import { getRoom, ROOM_IMAGES } from '../../content/rooms';
 import { CelebrationCanvas } from '../CelebrationCanvas';
 import { CircularMedallion } from '../CircularMedallion';
 import { RoomSection } from './RoomSection';
 
-export interface SalaVIAlmondBlossomProps {
+export interface SalaAlmondBlossomProps {
   paused?: boolean;
   onJumpToEpilogue: () => void;
 }
 
-const ROOM_VI = ROOMS[5];
+const ROOM = getRoom('fevereiro');
 
 /**
  * Sala VI (`#fevereiro`): pairs Van Gogh's `Almond Blossom` (February 1890) with
  * an Amsterdam winter canal photograph over gently drifting ambient petals and
  * reveals the cursive bridge note into Sala VII.
  */
-export function SalaVIAlmondBlossom({
+export function SalaAlmondBlossom({
   paused = false,
   onJumpToEpilogue,
-}: SalaVIAlmondBlossomProps): JSX.Element {
+}: SalaAlmondBlossomProps): JSX.Element {
   const [letterOpen, setLetterOpen] = useState(false);
 
   return (
     <RoomSection
-      room={ROOM_VI}
+      room={ROOM}
       tag="FEVEREIRO · AMSTERDAM"
       backgroundLayer={<CelebrationCanvas mode="ambient-petals" paused={paused} />}
     >

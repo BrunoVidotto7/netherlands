@@ -1,43 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { canJumpToRoom, shouldUnlockEpilogue } from '../navigationState';
-import type { RoomId } from '../../content/rooms';
+import { EPILOGUE_ROOM, ROOMS, getRoom } from '../../content/rooms';
+import { EPILOGUE_UNLOCK_SLUG, canJumpToRoom, shouldUnlockEpilogue } from '../navigationState';
 
 describe('navigationState', () => {
-  describe('shouldUnlockEpilogue', () => {
-    it('keeps epilogue locked across rooms 1 through 5 when not yet unlocked', () => {
-      const earlyRooms: RoomId[] = [1, 2, 3, 4, 5];
-      for (const room of earlyRooms) {
-        expect(shouldUnlockEpilogue(room, false)).toBe(false);
-      }
-    });
-
-    it('unlocks epilogue once scroll reaches room 6 or room 7', () => {
-      expect(shouldUnlockEpilogue(6, false)).toBe(true);
-      expect(shouldUnlockEpilogue(7, false)).toBe(true);
-    });
-
-    it('remains sticky once already unlocked even when scrolling back to earlier rooms', () => {
-      const earlyRooms: RoomId[] = [1, 2, 3, 4, 5];
-      for (const room of earlyRooms) {
-        expect(shouldUnlockEpilogue(room, true)).toBe(true);
-      }
-    });
+  it('unlocks at Fevereiro immediately before the last room', () => {
+    expect(EPILOGUE_UNLOCK_SLUG).toBe('fevereiro');
+    expect(EPILOGUE_ROOM.id - getRoom(EPILOGUE_UNLOCK_SLUG).id).toBe(1);
   });
 
-  describe('canJumpToRoom', () => {
-    it('allows jumping freely to rooms 1 through 6 when epilogue is locked', () => {
-      const openRooms: RoomId[] = [1, 2, 3, 4, 5, 6];
-      for (const room of openRooms) {
-        expect(canJumpToRoom(room, false)).toBe(true);
-      }
-    });
+  it('keeps every preceding room locked, then stays unlocked after Fevereiro', () => {
+    const unlockId = getRoom(EPILOGUE_UNLOCK_SLUG).id;
+    for (const room of ROOMS.filter((room) => room.id < unlockId)) {
+      expect(shouldUnlockEpilogue(room.id, false)).toBe(false);
+      expect(shouldUnlockEpilogue(room.id, true)).toBe(true);
+    }
+    expect(shouldUnlockEpilogue(unlockId, false)).toBe(true);
+    expect(shouldUnlockEpilogue(EPILOGUE_ROOM.id, false)).toBe(true);
+  });
 
-    it('blocks jumping to room 7 while epilogue is locked', () => {
-      expect(canJumpToRoom(7, false)).toBe(false);
-    });
-
-    it('allows jumping to room 7 once epilogue is unlocked', () => {
-      expect(canJumpToRoom(7, true)).toBe(true);
-    });
+  it('gates only the epilogue', () => {
+    for (const room of ROOMS.slice(0, -1)) {
+      expect(canJumpToRoom(room.id, false)).toBe(true);
+    }
+    expect(canJumpToRoom(EPILOGUE_ROOM.id, false)).toBe(false);
+    expect(canJumpToRoom(EPILOGUE_ROOM.id, true)).toBe(true);
   });
 });

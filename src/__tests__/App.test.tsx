@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ALL_PRELOAD_IMAGES, ROOMS } from '../content/rooms';
+import { ALL_PRELOAD_IMAGES, EPILOGUE_ROOM, ROOMS, getRoom } from '../content/rooms';
 import type { PreloadOptions } from '../lib/preloader';
 
 type TriggerVars = Record<string, unknown> & { trigger?: unknown };
@@ -258,12 +258,12 @@ describe('App orchestration', () => {
 
     expect(screen.getByTestId('starry-backdrop')).toBeInTheDocument();
     expect(screen.getByText('AMSTERDAM · VAN GOGH')).toBeInTheDocument();
-    expect(screen.getByText('SALA I / VII')).toBeInTheDocument();
+    expect(screen.getByText(`SALA I / ${EPILOGUE_ROOM.roman}`)).toBeInTheDocument();
 
     const sections = Array.from(container.querySelectorAll('main > section'));
     expect(sections.map((section) => section.id)).toEqual(ROOMS.map((room) => room.slug));
     expect(sections[0].id).toBe('abertura');
-    expect(sections[6].id).toBe('epilogo');
+    expect(sections.at(-1)?.id).toBe(EPILOGUE_ROOM.slug);
     expect(mocks.lenisCtor).toHaveBeenCalledTimes(1);
   });
 
@@ -285,6 +285,7 @@ describe('App orchestration', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(4900);
     });
+
     expect(contentWrapper()).toHaveAttribute('inert');
 
     await act(async () => {
@@ -292,6 +293,18 @@ describe('App orchestration', () => {
     });
     expect(contentWrapper()).not.toHaveAttribute('inert');
     expect(mocks.preloadAssets).toHaveBeenCalled();
+  });
+
+  it('gives every room a unique heading wired to its section', async () => {
+    const { container } = await renderReadyApp();
+    const sections = Array.from(container.querySelectorAll('main > section'));
+    const headingIds = sections.map((section) => section.getAttribute('aria-labelledby'));
+    expect(new Set(headingIds).size).toBe(ROOMS.length);
+    sections.forEach((section, index) => {
+      const heading = section.querySelector('h1, h2');
+      expect(heading?.id).toBe(`sala-${ROOMS[index].roman.toLowerCase()}-heading`);
+      expect(section).toHaveAttribute('aria-labelledby', heading?.id);
+    });
   });
 
   it('toggles the living sky with Pausar céu', async () => {
@@ -325,7 +338,7 @@ describe('App orchestration', () => {
 
   it('keeps dot VII · Epílogo disabled until scroll reaches Sala VI, then stays unlocked', async () => {
     await renderReadyApp();
-    const epilogueDot = screen.getByRole('button', { name: 'VII · Epílogo' });
+    const epilogueDot = screen.getByRole('button', { name: EPILOGUE_ROOM.navLabel });
     expect(epilogueDot).toBeDisabled();
 
     fireEvent.click(epilogueDot);
@@ -334,19 +347,19 @@ describe('App orchestration', () => {
     act(() => {
       (findRoomTrigger('noites')?.onEnter as () => void)();
     });
-    expect(screen.getByText('SALA V / VII')).toBeInTheDocument();
+    expect(screen.getByText(`SALA ${getRoom('noites').roman} / ${EPILOGUE_ROOM.roman}`)).toBeInTheDocument();
     expect(epilogueDot).toBeDisabled();
 
     act(() => {
       (findRoomTrigger('fevereiro')?.onEnter as () => void)();
     });
-    expect(screen.getByText('SALA VI / VII')).toBeInTheDocument();
+    expect(screen.getByText(`SALA ${getRoom('fevereiro').roman} / ${EPILOGUE_ROOM.roman}`)).toBeInTheDocument();
     expect(epilogueDot).toBeEnabled();
 
     act(() => {
       (findRoomTrigger('fachadas')?.onEnterBack as () => void)();
     });
-    expect(screen.getByText('SALA II / VII')).toBeInTheDocument();
+    expect(screen.getByText(`SALA ${getRoom('fachadas').roman} / ${EPILOGUE_ROOM.roman}`)).toBeInTheDocument();
     expect(epilogueDot).toBeEnabled();
 
     fireEvent.click(epilogueDot);
@@ -545,7 +558,7 @@ describe('App orchestration', () => {
       ).toHaveLength(1);
     }
 
-    const epilogueDot = screen.getByRole('button', { name: 'VII · Epílogo' });
+    const epilogueDot = screen.getByRole('button', { name: EPILOGUE_ROOM.navLabel });
     expect(epilogueDot).toBeDisabled();
     act(() => {
       (findRoomTrigger('fevereiro')?.onEnter as () => void)();

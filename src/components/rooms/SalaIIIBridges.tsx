@@ -1,10 +1,10 @@
 import { useState, type JSX } from 'react';
-import { ROOMS, ROOM_IMAGES } from '../../content/rooms';
+import { getRoom, ROOM_IMAGES } from '../../content/rooms';
 import { CircularMedallion } from '../CircularMedallion';
 import { DrawbridgeOverlay } from '../svg/DrawbridgeOverlay';
 import { RoomSection } from './RoomSection';
 
-const ROOM_III = ROOMS[2];
+const ROOM_III = getRoom('pontes');
 
 /**
  * Sala III (`#pontes`): pairs Van Gogh's `Langlois Bridge` with Amsterdam's

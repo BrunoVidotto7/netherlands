@@ -1,16 +1,41 @@
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ALL_PRELOAD_IMAGES, ROOMS } from '../rooms';
+import { ALL_PRELOAD_IMAGES, EPILOGUE_ROOM, ROOMS, getRoom, toRoman } from '../rooms';
 import { PERSONAL_CONFIG } from '../personal';
 import { VAN_GOGH_LETTERS } from '../vanGoghLetters';
 
 describe('content configuration and bundled local assets', () => {
-  it('defines 7 rooms in Roman order with a spoiler-safe VII Epílogo label', () => {
-    expect(ROOMS).toHaveLength(7);
-    expect(ROOMS.map((r) => r.roman)).toEqual(['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']);
-    expect(ROOMS[6].navLabel).toBe('VII · Epílogo');
-    expect(ROOMS[6].navLabel.toLowerCase()).not.toContain('zamel');
+  it('converts positions to Roman numerals', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map(toRoman)).toEqual(
+      ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XII'],
+    );
+  });
+
+  it('keeps the approved room order and derives unique numbering from position', () => {
+    expect(ROOMS.map((room) => room.slug)).toEqual([
+      'abertura', 'fachadas', 'pontes', 'casa', 'noites', 'fevereiro', 'epilogo',
+    ]);
+    ROOMS.forEach((room, index) => {
+      expect(room.id).toBe(index + 1);
+      expect(room.roman).toBe(toRoman(index + 1));
+      expect(room.navLabel.startsWith(`${room.roman} · `)).toBe(true);
+    });
+    expect(new Set(ROOMS.map((room) => room.slug)).size).toBe(ROOMS.length);
+  });
+
+  it('looks rooms up by slug and keeps the last room spoiler-safe', () => {
+    expect(EPILOGUE_ROOM).toBe(ROOMS.at(-1));
+    expect(EPILOGUE_ROOM.slug).toBe('epilogo');
+    expect(EPILOGUE_ROOM.navLabel).toBe(`${EPILOGUE_ROOM.roman} · Epílogo`);
+    expect(EPILOGUE_ROOM.navLabel.toLowerCase()).not.toContain('zamel');
+    expect(getRoom('fevereiro').slug).toBe('fevereiro');
+    expect(() => getRoom('nope' as never)).toThrow(/nope/);
+  });
+
+  it('keeps the reveal copy consistent with the number of preceding rooms', () => {
+    const words: Record<number, string> = { 6: 'seis', 7: 'sete', 8: 'oito', 9: 'nove', 10: 'dez' };
+    expect(PERSONAL_CONFIG.revealParagraphs.join(' ')).toContain(`durante ${words[ROOMS.length - 1]} salas`);
   });
 
   it('contains Bruno and Zamel move-in values verbatim', () => {

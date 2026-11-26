@@ -1,5 +1,5 @@
 import { useState, type JSX } from 'react';
-import { ROOMS, ROOM_IMAGES } from '../../content/rooms';
+import { getRoom, ROOM_IMAGES } from '../../content/rooms';
 import { CircularMedallion } from '../CircularMedallion';
 import { CanalGablesOverlay, type GableType } from '../svg/CanalGablesOverlay';
 import { RoomSection } from './RoomSection';
@@ -38,7 +38,7 @@ const GABLE_CATALOG: readonly GableEntry[] = [
   },
 ];
 
-const ROOM_II = ROOMS[1];
+const ROOM_II = getRoom('fachadas');
 
 /**
  * Sala II (`#fachadas`): dialogue between Berckheyde's classical Herengracht

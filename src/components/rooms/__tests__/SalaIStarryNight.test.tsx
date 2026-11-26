@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ROOMS } from '../../../content/rooms';
+import { getRoom } from '../../../content/rooms';
 import { SalaIStarryNight } from '../SalaIStarryNight';
 
 function mockMatchMedia(): void {
@@ -46,16 +46,16 @@ describe('SalaIStarryNight', () => {
       level: 1,
       name: /sob o céu em espiral/i,
     });
-    expect(heading).toHaveTextContent(ROOMS[0].title);
+    expect(heading).toHaveTextContent(getRoom('abertura').title);
     expect(heading.closest('.hero-radial-veil')).toBeInTheDocument();
 
     const veil = container.querySelector('.hero-radial-veil');
     expect(veil?.className).not.toMatch(/\bborder\b/);
     expect(veil?.className).not.toMatch(/\bbg-\[/);
 
-    expect(screen.getByText(ROOMS[0].subtitle)).toBeInTheDocument();
-    expect(screen.getByText(ROOMS[0].coordinates)).toBeInTheDocument();
-    expect(screen.getByText(ROOMS[0].prose)).toBeInTheDocument();
+    expect(screen.getByText(getRoom('abertura').subtitle)).toBeInTheDocument();
+    expect(screen.getByText(getRoom('abertura').coordinates)).toBeInTheDocument();
+    expect(screen.getByText(getRoom('abertura').prose)).toBeInTheDocument();
     expect(screen.getAllByRole('note')).toHaveLength(4);
   });
 

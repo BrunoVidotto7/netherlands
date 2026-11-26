@@ -1,4 +1,4 @@
-import { ROOMS, type RoomId, type RoomMeta } from '../content/rooms';
+import { EPILOGUE_ROOM, ROOMS, getRoom, type RoomId, type RoomMeta } from '../content/rooms';
 import { canJumpToRoom } from '../lib/navigationState';
 
 export interface GalleryChromeProps {
@@ -12,7 +12,7 @@ export interface GalleryChromeProps {
 }
 
 function getRoomMeta(activeRoom: RoomId): RoomMeta {
-  return ROOMS.find((room) => room.id === activeRoom) ?? ROOMS[0];
+  return ROOMS.find((room) => room.id === activeRoom) ?? getRoom('abertura');
 }
 
 function normalizeProgressPercent(value: number): number {
@@ -112,7 +112,7 @@ export function GalleryChrome({
 
           <div className="flex items-center gap-3 sm:gap-5">
             <span className="eyebrow-label text-[var(--color-cream-muted)]">
-              {`SALA ${currentRoom.roman} / VII`}
+              {`SALA ${currentRoom.roman} / ${EPILOGUE_ROOM.roman}`}
             </span>
 
             <button

@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
-import { ROOMS } from '../../content/rooms';
+import { getRoom } from '../../content/rooms';
 import { VanGoghMargins } from '../VanGoghMargins';
+import { roomHeadingId } from './RoomSection';
 
 export interface SalaIStarryNightProps {
   showFlowLines: boolean;
@@ -9,7 +10,7 @@ export interface SalaIStarryNightProps {
   paused?: boolean;
 }
 
-const ROOM_I = ROOMS[0];
+const ROOM_I = getRoom('abertura');
 
 /**
  * Sala I opening hero (`#abertura`), floating cleanly over the living Starry Night
@@ -24,7 +25,7 @@ export function SalaIStarryNight({
   return (
     <section
       id={ROOM_I.slug}
-      aria-labelledby="sala-i-heading"
+      aria-labelledby={roomHeadingId(ROOM_I)}
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-5 pt-20 pb-8 text-[var(--color-cream)] sm:px-8 sm:pt-24 sm:pb-10 lg:px-12"
     >
       <VanGoghMargins paused={paused} />
@@ -46,7 +47,7 @@ export function SalaIStarryNight({
             </span>
 
             <h1
-              id="sala-i-heading"
+              id={roomHeadingId(ROOM_I)}
               className="font-display text-[clamp(2.5rem,7.2vw,6rem)] leading-[0.98] tracking-[-0.01em] uppercase text-[var(--color-cream)]"
             >
               {ROOM_I.title}

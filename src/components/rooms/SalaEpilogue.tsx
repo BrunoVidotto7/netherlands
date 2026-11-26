@@ -9,13 +9,14 @@ import {
   type RefObject,
 } from 'react';
 import { PERSONAL_CONFIG } from '../../content/personal';
-import { ROOMS } from '../../content/rooms';
+import { EPILOGUE_ROOM } from '../../content/rooms';
 import { prefersReducedMotion } from '../../lib/reducedMotion';
 import { computeRunawayPosition, type Rect } from '../../lib/runawayPosition';
 import { CelebrationCanvas } from '../CelebrationCanvas';
 import { JourneyOrbitalSvg } from '../svg/JourneyOrbitalSvg';
+import { roomHeadingId } from './RoomSection';
 
-export interface SalaVIIEpilogueProps {
+export interface SalaEpilogueProps {
   onReplay: () => void;
   paused?: boolean;
 }
@@ -33,8 +34,8 @@ interface ArenaRefs {
   nao: RefObject<HTMLButtonElement | null>;
 }
 
-const ROOM_VII = ROOMS[6];
-const HEADING_ID = 'sala-vii-heading';
+const ROOM = EPILOGUE_ROOM;
+const HEADING_ID = roomHeadingId(ROOM);
 
 const DEFAULT_ARENA = { width: 320, height: 240 } as const;
 /** Minimum pill size for both "Sim" and "Não" (also applied inline as min-width/height). */
@@ -342,7 +343,7 @@ function RevealIntro({ animated }: { animated: boolean }): JSX.Element {
         id={HEADING_ID}
         className="font-display js-reveal-heading text-[clamp(3rem,8vw,5.75rem)] leading-[0.98] tracking-[-0.01em] text-[var(--color-cream)]"
       >
-        {ROOM_VII.title}
+        {ROOM.title}
       </h2>
 
       <div className="hero-radial-veil flex max-w-2xl flex-col gap-5 px-2 py-4 font-serif-italic text-[clamp(1.2rem,2.15vw,1.6rem)] leading-[1.58] text-[var(--color-cream)] sm:px-6">
@@ -554,23 +555,23 @@ function NovaMoradaPlate({ onReplay, headingRef }: NovaMoradaPlateProps): JSX.El
 }
 
 /* ------------------------------------------------------------------ */
-/* Sala VII                                                            */
+/* Epilogue                                                            */
 /* ------------------------------------------------------------------ */
 
 /**
- * Sala VII (`#epilogo`): Bruno's personal reveal for Zamel, the bounded runaway
+ * Epilogue (`#epilogo`): Bruno's personal reveal for Zamel, the bounded runaway
  * "Não" inside a rounded arena (safe for mouse, touch and keyboard — it never
  * rejects), and the commemorative "Nova Morada" plate over celebratory petals and
  * golden star sparks once she says "Sim".
  */
-export function SalaVIIEpilogue({ onReplay, paused = false }: SalaVIIEpilogueProps): JSX.Element {
+export function SalaEpilogue({ onReplay, paused = false }: SalaEpilogueProps): JSX.Element {
   const [accepted, setAccepted] = useState(false);
   const headingRef = useFocusOnApproval(accepted);
   const orbitAnimated = !paused && !prefersReducedMotion();
 
   return (
     <section
-      id={ROOM_VII.slug}
+      id={ROOM.slug}
       aria-labelledby={HEADING_ID}
       data-state={accepted ? 'approved' : 'invite'}
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-transparent px-5 py-24 text-[var(--color-cream)] sm:px-8 sm:py-28 lg:px-12"
@@ -579,8 +580,8 @@ export function SalaVIIEpilogue({ onReplay, paused = false }: SalaVIIEpiloguePro
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1360px] flex-1 flex-col justify-between gap-12">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-hairline)] pb-4">
-          <span className="eyebrow-label text-[var(--color-gold)]">{`SALA ${ROOM_VII.roman} · EPÍLOGO`}</span>
-          <span className="eyebrow-label text-[var(--color-cream-muted)]">{ROOM_VII.coordinates}</span>
+          <span className="eyebrow-label text-[var(--color-gold)]">{`SALA ${ROOM.roman} · EPÍLOGO`}</span>
+          <span className="eyebrow-label text-[var(--color-cream-muted)]">{ROOM.coordinates}</span>
         </header>
 
         <div className="my-auto flex flex-col gap-14 py-4">

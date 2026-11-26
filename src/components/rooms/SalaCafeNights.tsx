@@ -1,5 +1,5 @@
 import { useState, type JSX } from 'react';
-import { ROOMS, ROOM_IMAGES } from '../../content/rooms';
+import { getRoom, ROOM_IMAGES } from '../../content/rooms';
 import { CircularMedallion } from '../CircularMedallion';
 import { RoomSection } from './RoomSection';
 
@@ -31,13 +31,13 @@ const AMSTERDAM_NIGHT_VIGNETTES: readonly NightVignette[] = [
   },
 ];
 
-const ROOM_V = ROOMS[4];
+const ROOM = getRoom('noites');
 
 /**
  * Sala V (`#noites`): pairs Van Gogh's `Café Terrace at Night` with a nocturnal
  * Keizersgracht photograph, an amber lantern glow toggle, and 3 everyday Amsterdam vignettes.
  */
-export function SalaVCafeNights(): JSX.Element {
+export function SalaCafeNights(): JSX.Element {
   const [lit, setLit] = useState(false);
   const [vignetteIndex, setVignetteIndex] = useState(0);
 
@@ -48,7 +48,7 @@ export function SalaVCafeNights(): JSX.Element {
   };
 
   return (
-    <RoomSection room={ROOM_V} tag="TERRASSE DU CAFÉ">
+    <RoomSection room={ROOM} tag="TERRASSE DU CAFÉ">
       <div className="flex flex-col items-center justify-center gap-14 xl:flex-row xl:gap-16 2xl:gap-24">
         <div className="relative flex items-center justify-center">
           <div

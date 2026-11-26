@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GalleryChrome } from '../GalleryChrome';
+import { EPILOGUE_ROOM, getRoom } from '../../content/rooms';
 
 afterEach(() => {
   cleanup();
@@ -13,7 +14,7 @@ describe('GalleryChrome', () => {
 
     render(
       <GalleryChrome
-        activeRoom={1}
+        activeRoom={getRoom('abertura').id}
         scrollProgress={0.42}
         epilogueUnlocked={false}
         paused={false}
@@ -23,7 +24,7 @@ describe('GalleryChrome', () => {
     );
 
     expect(screen.getByText('AMSTERDAM · VAN GOGH')).toBeInTheDocument();
-    expect(screen.getByText('SALA I / VII')).toBeInTheDocument();
+    expect(screen.getByText(`SALA I / ${EPILOGUE_ROOM.roman}`)).toBeInTheDocument();
 
     const progressbar = screen.getByRole('progressbar');
     expect(progressbar).toHaveAttribute('aria-valuemin', '0');
@@ -41,7 +42,7 @@ describe('GalleryChrome', () => {
   it('displays Animar céu with aria-pressed="true" when paused', () => {
     render(
       <GalleryChrome
-        activeRoom={4}
+        activeRoom={getRoom('casa').id}
         scrollProgress={0.65}
         epilogueUnlocked={false}
         paused={true}
@@ -50,7 +51,7 @@ describe('GalleryChrome', () => {
       />,
     );
 
-    expect(screen.getByText('SALA IV / VII')).toBeInTheDocument();
+    expect(screen.getByText(`SALA ${getRoom('casa').roman} / ${EPILOGUE_ROOM.roman}`)).toBeInTheDocument();
     const toggle = screen.getByRole('button', { name: 'Animar céu' });
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
   });
@@ -60,7 +61,7 @@ describe('GalleryChrome', () => {
 
     render(
       <GalleryChrome
-        activeRoom={2}
+        activeRoom={getRoom('fachadas').id}
         scrollProgress={0.25}
         epilogueUnlocked={false}
         paused={false}
@@ -69,7 +70,7 @@ describe('GalleryChrome', () => {
       />,
     );
 
-    const epilogueDot = screen.getByRole('button', { name: 'VII · Epílogo' });
+    const epilogueDot = screen.getByRole('button', { name: EPILOGUE_ROOM.navLabel });
     expect(epilogueDot).toBeDisabled();
     fireEvent.click(epilogueDot);
     expect(onNavigate).not.toHaveBeenCalled();
@@ -77,7 +78,7 @@ describe('GalleryChrome', () => {
     const pontesDot = screen.getByRole('button', { name: 'III · Pontes' });
     expect(pontesDot).toBeEnabled();
     fireEvent.click(pontesDot);
-    expect(onNavigate).toHaveBeenCalledWith(3);
+    expect(onNavigate).toHaveBeenCalledWith(getRoom('pontes').id);
 
     const activeDot = screen.getByRole('button', { name: 'II · Fachadas' });
     expect(activeDot).toHaveAttribute('aria-current', 'step');
@@ -88,7 +89,7 @@ describe('GalleryChrome', () => {
 
     render(
       <GalleryChrome
-        activeRoom={6}
+        activeRoom={getRoom('fevereiro').id}
         scrollProgress={0.88}
         epilogueUnlocked={true}
         paused={false}
@@ -97,16 +98,16 @@ describe('GalleryChrome', () => {
       />,
     );
 
-    const epilogueDot = screen.getByRole('button', { name: 'VII · Epílogo' });
+    const epilogueDot = screen.getByRole('button', { name: EPILOGUE_ROOM.navLabel });
     expect(epilogueDot).toBeEnabled();
     fireEvent.click(epilogueDot);
-    expect(onNavigate).toHaveBeenCalledWith(7);
+    expect(onNavigate).toHaveBeenCalledWith(EPILOGUE_ROOM.id);
   });
 
   it('clamps out-of-range scrollProgress values to [0, 100]', () => {
     const { rerender } = render(
       <GalleryChrome
-        activeRoom={1}
+        activeRoom={getRoom('abertura').id}
         scrollProgress={-0.3}
         epilogueUnlocked={false}
         paused={false}
@@ -119,7 +120,7 @@ describe('GalleryChrome', () => {
 
     rerender(
       <GalleryChrome
-        activeRoom={7}
+        activeRoom={EPILOGUE_ROOM.id}
         scrollProgress={1.15}
         epilogueUnlocked={true}
         paused={false}

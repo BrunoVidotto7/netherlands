@@ -6,10 +6,10 @@ import { SalaIICanalFacades } from './components/rooms/SalaIICanalFacades';
 import { SalaIIIBridges } from './components/rooms/SalaIIIBridges';
 import { SalaIStarryNight } from './components/rooms/SalaIStarryNight';
 import { SalaIVHome } from './components/rooms/SalaIVHome';
-import { SalaVCafeNights } from './components/rooms/SalaVCafeNights';
-import { SalaVIAlmondBlossom } from './components/rooms/SalaVIAlmondBlossom';
-import { SalaVIIEpilogue } from './components/rooms/SalaVIIEpilogue';
-import { ALL_PRELOAD_IMAGES, ROOMS, type RoomId } from './content/rooms';
+import { SalaCafeNights } from './components/rooms/SalaCafeNights';
+import { SalaAlmondBlossom } from './components/rooms/SalaAlmondBlossom';
+import { SalaEpilogue } from './components/rooms/SalaEpilogue';
+import { ALL_PRELOAD_IMAGES, EPILOGUE_ROOM, ROOMS, getRoom, type RoomId } from './content/rooms';
 import { useDeferred } from './hooks/useDeferred';
 import { useExhibitionChoreography } from './hooks/useExhibitionChoreography';
 import { useScrollLock } from './hooks/useScrollLock';
@@ -17,8 +17,8 @@ import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { canJumpToRoom } from './lib/navigationState';
 import { prefersReducedMotion } from './lib/reducedMotion';
 
-const GALLERY_SLUG = ROOMS[1].slug;
-const EPILOGUE_SLUG = ROOMS[6].slug;
+const GALLERY_SLUG = getRoom('fachadas').slug;
+const EPILOGUE_SLUG = EPILOGUE_ROOM.slug;
 
 interface ExhibitionRoomsProps {
   paused: boolean;
@@ -29,7 +29,7 @@ interface ExhibitionRoomsProps {
   onReplay: () => void;
 }
 
-/** Memoized so per-frame scroll/backdrop state never re-renders the seven rooms. */
+/** Per-frame scroll/backdrop updates never re-render the rooms. */
 const ExhibitionRooms = memo(function ExhibitionRooms({
   paused,
   showFlowLines,
@@ -49,9 +49,9 @@ const ExhibitionRooms = memo(function ExhibitionRooms({
       <SalaIICanalFacades />
       <SalaIIIBridges />
       <SalaIVHome />
-      <SalaVCafeNights />
-      <SalaVIAlmondBlossom paused={paused} onJumpToEpilogue={onJumpToEpilogue} />
-      <SalaVIIEpilogue paused={paused} onReplay={onReplay} />
+      <SalaCafeNights />
+      <SalaAlmondBlossom paused={paused} onJumpToEpilogue={onJumpToEpilogue} />
+      <SalaEpilogue paused={paused} onReplay={onReplay} />
     </>
   );
 });
@@ -63,7 +63,7 @@ function slugOf(room: RoomId): string | undefined {
 /**
  * Root Sterrennacht Amsterdam exhibition: the living Starry Night backdrop and the
  * nocturnal preloader share the root (so Structure Tensor prep runs while the curtain
- * is up), and the gallery chrome plus all seven rooms stay `inert` until it lifts.
+ * is up), and the gallery chrome plus all rooms stay `inert` until it lifts.
  */
 export function App(): JSX.Element {
   const [isReady, setIsReady] = useState(false);

@@ -10,7 +10,7 @@ export interface RoomSectionProps {
 
 /**
  * Shared borderless, transparent gallery room scaffold (`bg-transparent`) for
- * Salas II–VI so the living Starry Night sky flows continuously behind every room.
+ * gallery rooms so the living Starry Night sky flows continuously behind every room.
  */
 export function RoomSection({
   room,
@@ -18,7 +18,7 @@ export function RoomSection({
   backgroundLayer,
   children,
 }: RoomSectionProps): JSX.Element {
-  const headingId = `sala-${room.roman.toLowerCase()}-heading`;
+  const headingId = roomHeadingId(room);
 
   return (
     <section
@@ -64,4 +64,8 @@ export function RoomSection({
       </div>
     </section>
   );
+}
+
+export function roomHeadingId(room: RoomMeta): string {
+  return `sala-${room.roman.toLowerCase()}-heading`;
 }

@@ -1,8 +1,8 @@
 import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PERSONAL_CONFIG } from '../../../content/personal';
-import { ROOMS } from '../../../content/rooms';
-import { SalaVIIEpilogue } from '../SalaVIIEpilogue';
+import { EPILOGUE_ROOM } from '../../../content/rooms';
+import { SalaEpilogue } from '../SalaEpilogue';
 
 const OriginalGetContext = HTMLCanvasElement.prototype.getContext;
 const FOOTNOTES = PERSONAL_CONFIG.dodgeFootnotes;
@@ -60,7 +60,7 @@ function domRect(left: number, top: number, width: number, height: number): DOMR
 }
 
 function renderEpilogue(onReplay = vi.fn()) {
-  const utils = render(<SalaVIIEpilogue onReplay={onReplay} />);
+  const utils = render(<SalaEpilogue onReplay={onReplay} />);
   const arena = screen.getByTestId('invite-arena');
   const sim = screen.getByRole('button', { name: 'Sim' });
   const nao = screen.getByRole('button', { name: 'Não' });
@@ -115,12 +115,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('SalaVIIEpilogue — Act 1 & Act 2', () => {
+describe('SalaEpilogue — Act 1 & Act 2', () => {
   it('renders the transparent #epilogo room with the reveal, journey orbit, rounded arena and both pills', () => {
     const { section, arena, sim, nao, footnote } = renderEpilogue();
 
     expect(section).toBeInTheDocument();
-    expect(section.id).toBe(ROOMS[6].slug);
+    expect(section.id).toBe(EPILOGUE_ROOM.slug);
     expect(section).toHaveAttribute('data-state', 'invite');
     expect(section.className).toContain('bg-transparent');
 
@@ -309,7 +309,7 @@ describe('SalaVIIEpilogue — Act 1 & Act 2', () => {
 
     cleanup();
     mockMatchMedia(true);
-    render(<SalaVIIEpilogue onReplay={vi.fn()} />);
+    render(<SalaEpilogue onReplay={vi.fn()} />);
     expect(screen.getByRole('button', { name: 'Não' }).style.transition).toBe('none');
   });
 
@@ -424,7 +424,7 @@ describe('SalaVIIEpilogue — Act 1 & Act 2', () => {
   });
 });
 
-describe('SalaVIIEpilogue — Act 3 commemorative plate', () => {
+describe('SalaEpilogue — Act 3 commemorative plate', () => {
   it('approves on "Sim", mounts the celebration canvas and shows the rounded plate with every field', () => {
     mockMatchMedia(true);
     const onReplay = vi.fn();
@@ -476,7 +476,7 @@ describe('SalaVIIEpilogue — Act 3 commemorative plate', () => {
     expect(cancelSpy).toHaveBeenCalled();
 
     cleanup();
-    render(<SalaVIIEpilogue onReplay={vi.fn()} paused />);
+    render(<SalaEpilogue onReplay={vi.fn()} paused />);
     fireEvent.click(screen.getByRole('button', { name: 'Sim' }));
     expect(screen.getByTestId('celebration-canvas')).toHaveAttribute('data-paused', 'true');
   });

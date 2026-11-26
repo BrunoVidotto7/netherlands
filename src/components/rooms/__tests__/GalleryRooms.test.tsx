@@ -1,13 +1,13 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ROOMS, ROOM_IMAGES } from '../../../content/rooms';
+import { getRoom, ROOM_IMAGES } from '../../../content/rooms';
 import { CelebrationCanvas } from '../../CelebrationCanvas';
 import { MEDALLION_SIZE_CLASSES } from '../../CircularMedallion';
 import { SalaIICanalFacades } from '../SalaIICanalFacades';
 import { SalaIIIBridges } from '../SalaIIIBridges';
 import { SalaIVHome } from '../SalaIVHome';
-import { SalaVCafeNights } from '../SalaVCafeNights';
-import { SalaVIAlmondBlossom } from '../SalaVIAlmondBlossom';
+import { SalaCafeNights } from '../SalaCafeNights';
+import { SalaAlmondBlossom } from '../SalaAlmondBlossom';
 
 const OriginalGetContext = HTMLCanvasElement.prototype.getContext;
 const OriginalRaf = window.requestAnimationFrame;
@@ -111,8 +111,8 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     const section = container.querySelector('section#fachadas');
     expect(section).toBeInTheDocument();
     expect(section?.className).toContain('bg-transparent');
-    expect(screen.getByRole('heading', { name: ROOMS[1].title })).toBeInTheDocument();
-    expect(screen.getByText(ROOMS[1].coordinates)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: getRoom('fachadas').title })).toBeInTheDocument();
+    expect(screen.getByText(getRoom('fachadas').coordinates)).toBeInTheDocument();
 
     assertCircularMedallions(container, 2);
     const images = Array.from(container.querySelectorAll('img')).map((img) => img.getAttribute('src'));
@@ -166,7 +166,7 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     const section = container.querySelector('section#pontes');
     expect(section).toBeInTheDocument();
     expect(section?.className).toContain('bg-transparent');
-    expect(screen.getByRole('heading', { name: ROOMS[2].title })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: getRoom('pontes').title })).toBeInTheDocument();
 
     assertCircularMedallions(container, 2);
     const images = Array.from(container.querySelectorAll('img')).map((img) => img.getAttribute('src'));
@@ -199,7 +199,7 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     const section = container.querySelector('section#casa');
     expect(section).toBeInTheDocument();
     expect(section?.className).toContain('bg-transparent');
-    expect(screen.getByRole('heading', { name: ROOMS[3].title })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: getRoom('casa').title })).toBeInTheDocument();
 
     assertCircularMedallions(container, 3);
     const images = Array.from(container.querySelectorAll('img')).map((img) => img.getAttribute('src'));
@@ -237,12 +237,12 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
   });
 
   it('Sala V (#noites) renders Café Terrace + Keizersgracht medallions, toggles lantern aura, and cycles 3 vignettes', () => {
-    const { container } = render(<SalaVCafeNights />);
+    const { container } = render(<SalaCafeNights />);
 
     const section = container.querySelector('section#noites');
     expect(section).toBeInTheDocument();
     expect(section?.className).toContain('bg-transparent');
-    expect(screen.getByRole('heading', { name: ROOMS[4].title })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: getRoom('noites').title })).toBeInTheDocument();
 
     assertCircularMedallions(container, 2);
     const images = Array.from(container.querySelectorAll('img')).map((img) => img.getAttribute('src'));
@@ -281,13 +281,13 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
   it('Sala VI (#fevereiro) renders Almond Blossom + winter canal medallions, ambient petals, and February letter jump', () => {
     const onJumpToEpilogue = vi.fn();
     const { container } = render(
-      <SalaVIAlmondBlossom paused={false} onJumpToEpilogue={onJumpToEpilogue} />,
+      <SalaAlmondBlossom paused={false} onJumpToEpilogue={onJumpToEpilogue} />,
     );
 
     const section = container.querySelector('section#fevereiro');
     expect(section).toBeInTheDocument();
     expect(section?.className).toContain('bg-transparent');
-    expect(screen.getByRole('heading', { name: ROOMS[5].title })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: getRoom('fevereiro').title })).toBeInTheDocument();
 
     assertCircularMedallions(container, 2);
     const images = Array.from(container.querySelectorAll('img')).map((img) => img.getAttribute('src'));
@@ -363,11 +363,11 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
 
   it('Sala VI forwards paused prop to CelebrationCanvas', () => {
     const { rerender } = render(
-      <SalaVIAlmondBlossom paused={false} onJumpToEpilogue={vi.fn()} />,
+      <SalaAlmondBlossom paused={false} onJumpToEpilogue={vi.fn()} />,
     );
     expect(screen.getByTestId('celebration-canvas')).toHaveAttribute('data-paused', 'false');
 
-    rerender(<SalaVIAlmondBlossom paused={true} onJumpToEpilogue={vi.fn()} />);
+    rerender(<SalaAlmondBlossom paused={true} onJumpToEpilogue={vi.fn()} />);
     expect(screen.getByTestId('celebration-canvas')).toHaveAttribute('data-paused', 'true');
   });
 });

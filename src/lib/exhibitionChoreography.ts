@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ROOMS, type RoomId } from '../content/rooms';
+import { ROOMS, type RoomId, type RoomSlug } from '../content/rooms';
 import { prefersReducedMotion } from './reducedMotion';
 
 export interface BackdropLevels {
@@ -64,7 +64,7 @@ export function computeBackdropLevels(progress: BackdropProgress): BackdropLevel
   };
 }
 
-function sectionOf(mainEl: HTMLElement, slug: string): HTMLElement | null {
+function sectionOf(mainEl: HTMLElement, slug: RoomSlug): HTMLElement | null {
   return mainEl.querySelector<HTMLElement>(`#${slug}`);
 }
 
@@ -94,7 +94,7 @@ function setupRoomTracking(mainEl: HTMLElement, callbacks: ExhibitionChoreograph
 }
 
 interface BackdropSegment {
-  slug: string;
+  slug: RoomSlug;
   key: keyof BackdropProgress;
   start: string;
   end: string;

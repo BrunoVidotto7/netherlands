@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useState } from 'react';
 import gsap from 'gsap';
-import type { RoomId } from '../content/rooms';
+import { getRoom, type RoomId } from '../content/rooms';
 import {
   type BackdropLevels,
   INITIAL_BACKDROP_LEVELS,
@@ -40,7 +40,7 @@ export function useExhibitionChoreography(
   rootRef: RefObject<HTMLElement | null>,
   mainRef: RefObject<HTMLElement | null>,
 ): ExhibitionChoreographyState {
-  const [activeRoom, setActiveRoom] = useState<RoomId>(1);
+  const [activeRoom, setActiveRoom] = useState<RoomId>(getRoom('abertura').id);
   const [epilogueUnlocked, setEpilogueUnlocked] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [backdrop, setBackdrop] = useState<BackdropLevels>(INITIAL_BACKDROP_LEVELS);

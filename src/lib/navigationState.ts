@@ -1,20 +1,19 @@
-import type { RoomId } from '../content/rooms';
+import { EPILOGUE_ROOM, getRoom, type RoomId, type RoomSlug } from '../content/rooms';
 
-const EPILOGUE_UNLOCK_ROOM: RoomId = 6;
-const EPILOGUE_ROOM: RoomId = 7;
+export const EPILOGUE_UNLOCK_SLUG: RoomSlug = 'fevereiro';
 
 /**
- * Unlocks Sala VII once the scroll reaches Sala VI or VII and stays unlocked thereafter.
+ * Reaching Fevereiro unlocks the final room permanently for this visit.
  */
 export function shouldUnlockEpilogue(activeRoom: RoomId, alreadyUnlocked: boolean): boolean {
-  return alreadyUnlocked || activeRoom >= EPILOGUE_UNLOCK_ROOM;
+  return alreadyUnlocked || activeRoom >= getRoom(EPILOGUE_UNLOCK_SLUG).id;
 }
 
 /**
- * Permits free navigation across Salas I–VI and gates Sala VII until unlocked.
+ * Only the final room is gated.
  */
 export function canJumpToRoom(target: RoomId, epilogueUnlocked: boolean): boolean {
-  if (target < EPILOGUE_ROOM) {
+  if (target < EPILOGUE_ROOM.id) {
     return true;
   }
 
