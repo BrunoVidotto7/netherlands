@@ -62,6 +62,21 @@ function assertCircularMedallions(container: HTMLElement, expectedCount: number)
   });
 }
 
+/** Featured line studies: soft golden glow and strokes bold enough to read at the larger medallion size. */
+function assertFeaturedLineStudy(overlay: HTMLElement, minBoldStroke: number): void {
+  expect(overlay.getAttribute('class')).toContain('golden-line-glow');
+  const widths = Array.from(overlay.querySelectorAll('[stroke-width]')).map((el) =>
+    Number(el.getAttribute('stroke-width')),
+  );
+  expect(Math.max(...widths)).toBeGreaterThanOrEqual(minBoldStroke);
+  expect(Math.min(...widths)).toBeGreaterThanOrEqual(1.4);
+}
+
+function assertFeaturedLgMedallion(container: HTMLElement): void {
+  const lg = container.querySelector('[data-medallion-size="lg"]');
+  expect(lg?.className).toContain('xl:w-[clamp(30rem,43vw,38rem)]');
+}
+
 beforeEach(() => {
   mockMatchMedia(false);
   HTMLCanvasElement.prototype.getContext = vi.fn(() =>
@@ -101,6 +116,8 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     expect(overlay).toHaveAttribute('data-gable', 'trap');
     expect(overlay).toHaveAttribute('data-op-vlucht', 'false');
     expect(overlay.querySelectorAll('.js-draw-path').length).toBeGreaterThan(0);
+    assertFeaturedLgMedallion(container);
+    assertFeaturedLineStudy(overlay, 3.4);
 
     const gableCases = [
       { label: 'Trapgevel · Degrau', gable: 'trap', noteMatch: /degraus em tijolo/i },
@@ -124,6 +141,11 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     expect(opVluchtButton).toHaveAttribute('aria-pressed', 'true');
     expect(overlay).toHaveAttribute('data-op-vlucht', 'true');
     expect(screen.getByTestId('gable-architectural-note')).toHaveTextContent(/hijsbalk/i);
+
+    const opVluchtGuide = screen.getByTestId('op-vlucht-guide');
+    const dashedGuides = opVluchtGuide.querySelectorAll('.js-draw-path[stroke-dasharray]');
+    expect(dashedGuides).toHaveLength(2);
+    expect(dashedGuides[0]).toHaveAttribute('stroke-dasharray', '6 6');
   });
 
   it('Sala III (#pontes) renders Langlois + Magere Brug medallions and toggles counterweight lever', () => {
@@ -142,6 +164,9 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     const overlay = screen.getByTestId('drawbridge-overlay');
     expect(overlay).toHaveAttribute('data-lifted', 'false');
     expect(overlay.querySelectorAll('.js-draw-path').length).toBeGreaterThan(0);
+    assertFeaturedLgMedallion(container);
+    assertFeaturedLineStudy(overlay, 3.6);
+    expect(overlay.querySelector('[stroke-dasharray="6 4.5"]')).toHaveClass('js-draw-path');
     expect(screen.queryByTestId('bridge-lever-explanation')).not.toBeInTheDocument();
 
     const trigger = screen.getByRole('button', { name: /acionar o contrapeso/i });
@@ -174,6 +199,20 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     const overlay = screen.getByTestId('bedroom-perspective-overlay');
     expect(overlay).toHaveAttribute('data-perspective', 'false');
     expect(overlay.querySelectorAll('.js-draw-path').length).toBeGreaterThan(0);
+    assertFeaturedLineStudy(overlay, 2.7);
+
+    // The centre Bedroom painting is the lg hero: first when stacked, centred in the xl row.
+    assertFeaturedLgMedallion(container);
+    const hero = container.querySelector('[data-medallion-size="lg"]')?.closest('figure');
+    expect(hero?.className).toContain('order-first');
+    expect(hero?.className).toContain('xl:order-none');
+    expect(container.querySelectorAll('[data-medallion-size="sm"]')).toHaveLength(2);
+
+    const rayWidths = (): string[] =>
+      Array.from(overlay.querySelectorAll('line:not([stroke-dasharray])')).map(
+        (line) => line.getAttribute('stroke-width') ?? '',
+      );
+    expect(new Set(rayWidths())).toEqual(new Set(['1.4']));
 
     const button = screen.getByRole('button', { name: /ver a perspectiva de vincent/i });
     expect(button).toHaveAttribute('aria-pressed', 'false');
@@ -181,6 +220,8 @@ describe('Salas II–VI exhibition rooms & organic architecture studies', () => 
     fireEvent.click(button);
     expect(button).toHaveAttribute('aria-pressed', 'true');
     expect(overlay).toHaveAttribute('data-perspective', 'true');
+    expect(new Set(rayWidths())).toEqual(new Set(['2.3']));
+    expect(overlay.querySelector('line[stroke-dasharray]')).toHaveAttribute('stroke-dasharray', '7 7');
   });
 
   it('Sala V (#noites) renders Café Terrace + Keizersgracht medallions, toggles lantern aura, and cycles 3 vignettes', () => {

@@ -26,7 +26,7 @@ export function BedroomPerspectiveOverlay({
       aria-hidden="true"
       data-testid="bedroom-perspective-overlay"
       data-perspective={showPerspective ? 'true' : 'false'}
-      className="h-full w-full overflow-visible"
+      className="golden-line-glow h-full w-full overflow-visible"
     >
       <g
         fill="none"
@@ -34,28 +34,28 @@ export function BedroomPerspectiveOverlay({
         strokeLinecap="round"
         strokeLinejoin="round"
         className="transition-opacity duration-500 motion-reduce:transition-none"
-        style={{ opacity: showPerspective ? 1 : 0.28 }}
+        style={{ opacity: showPerspective ? 1 : 0.42 }}
       >
         {/* Asymmetrical trapezoidal rear wall */}
         <path
           d="M 106 86 L 214 82 L 206 176 L 110 178 Z"
-          strokeWidth="1.6"
+          strokeWidth="2.7"
           className="js-draw-path"
         />
 
         {/* Rear window frame */}
         <path
           d="M 140 100 L 176 98 L 175 148 L 141 149 Z"
-          strokeWidth="1.1"
-          strokeOpacity="0.72"
+          strokeWidth="1.9"
+          strokeOpacity="0.88"
           className="js-draw-path"
         />
 
         {/* Embracing right-wall tilted frames */}
         <path
           d="M 224 88 L 258 76 L 260 116 L 224 122 Z"
-          strokeWidth="1.2"
-          strokeOpacity="0.75"
+          strokeWidth="2"
+          strokeOpacity="0.9"
           className="js-draw-path"
         />
 
@@ -66,9 +66,9 @@ export function BedroomPerspectiveOverlay({
           x2="276"
           y2="150"
           stroke="#f5ecda"
-          strokeOpacity={showPerspective ? 0.52 : 0.2}
-          strokeWidth="1"
-          strokeDasharray="5 5"
+          strokeOpacity={showPerspective ? 0.72 : 0.32}
+          strokeWidth="1.7"
+          strokeDasharray="7 7"
           className="js-draw-path"
         />
 
@@ -80,8 +80,8 @@ export function BedroomPerspectiveOverlay({
             y1={ray.y1}
             x2={ray.x2}
             y2={ray.y2}
-            strokeWidth={showPerspective ? '1.35' : '0.8'}
-            strokeOpacity={showPerspective ? 0.88 : 0.25}
+            strokeWidth={showPerspective ? '2.3' : '1.4'}
+            strokeOpacity={showPerspective ? 0.95 : 0.4}
             className="js-draw-path"
           />
         ))}
@@ -95,7 +95,7 @@ export function BedroomPerspectiveOverlay({
               r="5"
               fill="#081020"
               stroke="#f0c259"
-              strokeWidth="1.6"
+              strokeWidth="2.4"
             />
             <circle cx="146" cy="148" r="1.8" fill="#df8b42" stroke="none" />
             <circle
@@ -104,7 +104,7 @@ export function BedroomPerspectiveOverlay({
               r="5"
               fill="#081020"
               stroke="#f0c259"
-              strokeWidth="1.6"
+              strokeWidth="2.4"
             />
             <circle cx="174" cy="152" r="1.8" fill="#df8b42" stroke="none" />
           </g>

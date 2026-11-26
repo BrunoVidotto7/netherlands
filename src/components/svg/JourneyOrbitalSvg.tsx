@@ -55,9 +55,9 @@ const JOURNEY_NODES: readonly JourneyNode[] = [
 function JourneyNodeMark({ node }: { node: JourneyNode }): JSX.Element {
   return (
     <g>
-      <circle cx={node.cx} cy={node.cy} r="11" strokeWidth="1" style={{ fill: 'none', stroke: HAIRLINE }} />
-      <circle cx={node.cx} cy={node.cy} r="5" strokeWidth="1.6" style={{ fill: MIDNIGHT, stroke: node.accent }} />
-      <circle cx={node.cx} cy={node.cy} r="1.8" style={{ fill: node.accent, stroke: 'none' }} />
+      <circle cx={node.cx} cy={node.cy} r="11" strokeWidth="1.5" style={{ fill: 'none', stroke: HAIRLINE }} />
+      <circle cx={node.cx} cy={node.cy} r="5.5" strokeWidth="2.4" style={{ fill: MIDNIGHT, stroke: node.accent }} />
+      <circle cx={node.cx} cy={node.cy} r="2.2" style={{ fill: node.accent, stroke: 'none' }} />
       <text
         x={node.labelX}
         y={node.labelY}
@@ -74,10 +74,10 @@ const STAR_STYLE = { fill: GOLD, stroke: 'none' } as const;
 
 function TravellingStar({ animated }: { animated: boolean }): JSX.Element {
   if (!animated) {
-    return <circle cx="280" cy="56" r="3.2" style={STAR_STYLE} data-testid="journey-star" />;
+    return <circle cx="280" cy="56" r="4.2" style={STAR_STYLE} data-testid="journey-star" />;
   }
   return (
-    <circle r="3.2" style={STAR_STYLE} data-testid="journey-star">
+    <circle r="4.2" style={STAR_STYLE} data-testid="journey-star">
       <animateMotion dur="7.4s" repeatCount="indefinite" path={ORBIT_PATH} rotate="auto" />
     </circle>
   );
@@ -95,21 +95,21 @@ export function JourneyOrbitalSvg({ animated = true }: JourneyOrbitalSvgProps): 
       aria-label="Travessia: Brasil, início de fevereiro, Amsterdam · nossa casa"
       data-testid="journey-orbital-svg"
       data-animated={animated ? 'true' : 'false'}
-      className="h-auto w-full overflow-visible"
+      className="golden-line-glow h-auto w-full overflow-visible"
     >
       <g strokeLinecap="round" style={{ fill: 'none', stroke: GOLD }}>
         {/* Faint concentric orbits echoing the Starry Night swirls */}
-        <ellipse cx="280" cy="150" rx="250" ry="96" strokeOpacity="0.12" strokeWidth="1" />
-        <ellipse cx="280" cy="150" rx="196" ry="70" strokeOpacity="0.08" strokeWidth="1" strokeDasharray="2 6" />
+        <ellipse cx="280" cy="150" rx="250" ry="96" strokeOpacity="0.2" strokeWidth="1.5" />
+        <ellipse cx="280" cy="150" rx="196" ry="70" strokeOpacity="0.14" strokeWidth="1.5" strokeDasharray="3 8" />
 
         {/* The crossing itself */}
-        <path d={ORBIT_PATH} strokeWidth="1.8" strokeOpacity="0.9" className="js-draw-path" />
+        <path d={ORBIT_PATH} strokeWidth="3" strokeOpacity="1" className="js-draw-path" />
         <path
           d={ORBIT_PATH}
           style={{ stroke: AMBER }}
-          strokeWidth="1"
-          strokeOpacity="0.5"
-          strokeDasharray="3 7"
+          strokeWidth="1.7"
+          strokeOpacity="0.72"
+          strokeDasharray="4.5 9"
           transform="translate(0 7)"
           className="js-draw-path"
         />

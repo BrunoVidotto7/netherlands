@@ -134,6 +134,10 @@ describe('SalaVIIEpilogue — Act 1 & Act 2', () => {
     expect(orbit).toHaveTextContent('BRASIL');
     expect(orbit).toHaveTextContent('INÍCIO DE FEVEREIRO');
     expect(orbit).toHaveTextContent('AMSTERDAM · NOSSA CASA');
+    expect(orbit.getAttribute('class')).toContain('golden-line-glow');
+    const crossing = orbit.querySelector('.js-draw-path:not([stroke-dasharray])');
+    expect(crossing).toHaveAttribute('stroke-width', '3');
+    expect(orbit.querySelector('.js-draw-path[stroke-dasharray]')).toHaveAttribute('stroke-dasharray', '4.5 9');
 
     expect(screen.getByText(PERSONAL_CONFIG.inviteQuestion)).toBeInTheDocument();
     expect(arena.className).toContain('rounded-[48px]');

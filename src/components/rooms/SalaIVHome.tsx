@@ -15,13 +15,14 @@ export function SalaIVHome(): JSX.Element {
 
   return (
     <RoomSection room={ROOM_IV} tag="MORADA & TIJOLO">
-      <div className="flex flex-col items-center justify-center gap-10 lg:flex-row lg:items-center lg:gap-12">
+      <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-14 xl:flex-nowrap xl:gap-8">
         <CircularMedallion
           src={ROOM_IMAGES.amsterdamJordaanBrick}
           alt="Fachadas de tijolos quentes e janelas altas no bairro do Jordaan em Amsterdam"
           size="sm"
           tone="photo"
           motion="breeze"
+          className="xl:mb-56"
           label="Jordaan · Janelas altas e tijolo acolhedor"
         />
 
@@ -31,6 +32,7 @@ export function SalaIVHome(): JSX.Element {
           size="lg"
           tone="painting"
           motion="drift"
+          className="z-10 order-first basis-full xl:order-none xl:basis-auto"
           dimImage={showPerspective}
           label="O Quarto em Arles (1888) · Museu Van Gogh, Amsterdam"
           overlay={<BedroomPerspectiveOverlay showPerspective={showPerspective} />}
@@ -42,6 +44,7 @@ export function SalaIVHome(): JSX.Element {
           size="sm"
           tone="photo"
           motion="drift"
+          className="xl:mt-56"
           label="Het Schip · Escola de Amsterdam"
         />
       </div>

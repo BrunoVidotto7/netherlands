@@ -351,7 +351,7 @@ function RevealIntro({ animated }: { animated: boolean }): JSX.Element {
         ))}
       </div>
 
-      <div className="w-full max-w-2xl px-1 sm:px-6">
+      <div className="w-full max-w-3xl px-1 sm:px-4">
         <JourneyOrbitalSvg animated={animated} />
       </div>
     </div>

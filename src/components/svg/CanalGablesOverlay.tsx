@@ -68,7 +68,7 @@ export function CanalGablesOverlay({
       data-testid="canal-gables-overlay"
       data-gable={activeGable}
       data-op-vlucht={showOpVlucht ? 'true' : 'false'}
-      className="h-full w-full overflow-visible"
+      className="golden-line-glow h-full w-full overflow-visible"
     >
       <g
         fill="none"
@@ -86,27 +86,27 @@ export function CanalGablesOverlay({
         {/* Facade body walls and cornice */}
         <path
           d="M 104 148 L 104 264 M 216 148 L 216 264 M 98 264 L 222 264"
-          strokeWidth="1.3"
-          strokeOpacity="0.82"
+          strokeWidth="2.2"
+          strokeOpacity="0.95"
           className="js-draw-path"
         />
 
         {/* Active gable silhouette */}
         <path
           d={geometry.silhouette}
-          strokeWidth="2.1"
+          strokeWidth="3.4"
           className="js-draw-path"
         />
         <path
           d={geometry.trim}
-          strokeWidth="1.2"
-          strokeOpacity="0.75"
+          strokeWidth="2"
+          strokeOpacity="0.9"
           className="js-draw-path"
         />
 
         {/* Multi-pane canal house windows */}
         {FACADE_WINDOWS.map((win, index) => (
-          <g key={index} strokeOpacity="0.62" strokeWidth="1">
+          <g key={index} strokeOpacity="0.82" strokeWidth="1.7">
             <rect
               x={win.x}
               y={win.y}
@@ -131,22 +131,22 @@ export function CanalGablesOverlay({
           x2="160"
           y2={geometry.hookY + 18}
           stroke="#df8b42"
-          strokeWidth="1.6"
+          strokeWidth="2.6"
           className="js-draw-path"
         />
         <path
           d={`M 160 ${geometry.hookY + 18} C 165 ${geometry.hookY + 21}, 164 ${geometry.hookY + 27}, 158 ${geometry.hookY + 26}`}
           stroke="#df8b42"
-          strokeWidth="1.6"
+          strokeWidth="2.6"
           className="js-draw-path"
         />
         <circle
           cx="160"
           cy={geometry.hookY}
-          r="3.2"
+          r="4"
           fill="#081020"
           stroke="#f0c259"
-          strokeWidth="1.5"
+          strokeWidth="2.2"
         />
       </g>
 
@@ -155,8 +155,8 @@ export function CanalGablesOverlay({
         d="M 58 272 Q 108 268 160 272 T 262 272 M 82 281 Q 124 278 160 281 T 238 281"
         fill="none"
         stroke="#f0c259"
-        strokeOpacity="0.45"
-        strokeWidth="1.1"
+        strokeOpacity="0.72"
+        strokeWidth="1.9"
         strokeLinecap="round"
         className="js-draw-path"
       />
@@ -170,9 +170,9 @@ export function CanalGablesOverlay({
             x2="242"
             y2="264"
             stroke="#f5ecda"
-            strokeOpacity="0.65"
-            strokeWidth="1.1"
-            strokeDasharray="4 4"
+            strokeOpacity="0.82"
+            strokeWidth="1.8"
+            strokeDasharray="6 6"
             className="js-draw-path"
           />
           <line
@@ -181,7 +181,7 @@ export function CanalGablesOverlay({
             x2="242"
             y2="264"
             stroke="#f0c259"
-            strokeWidth="1.8"
+            strokeWidth="3"
             className="js-draw-path"
           />
           <line
@@ -190,7 +190,7 @@ export function CanalGablesOverlay({
             x2="263"
             y2="74"
             stroke="#df8b42"
-            strokeWidth="1.6"
+            strokeWidth="2.6"
             className="js-draw-path"
           />
           <line
@@ -199,15 +199,15 @@ export function CanalGablesOverlay({
             x2="263"
             y2="210"
             stroke="#df8b42"
-            strokeOpacity="0.72"
-            strokeWidth="1"
-            strokeDasharray="3 4"
+            strokeOpacity="0.88"
+            strokeWidth="1.7"
+            strokeDasharray="4.5 6"
             className="js-draw-path"
           />
           <path
             d="M 242 214 A 48 48 0 0 1 246 214.5"
             stroke="#f0c259"
-            strokeWidth="1.4"
+            strokeWidth="2.3"
           />
           <text
             x="248"

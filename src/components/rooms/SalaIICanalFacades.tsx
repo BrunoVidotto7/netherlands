@@ -53,7 +53,7 @@ export function SalaIICanalFacades(): JSX.Element {
 
   return (
     <RoomSection room={ROOM_II} tag="GRACHTENGORDEL">
-      <div className="flex flex-col items-center justify-center gap-10 lg:flex-row lg:gap-16">
+      <div className="flex flex-col items-center justify-center gap-14 xl:flex-row xl:gap-16 2xl:gap-24">
         <CircularMedallion
           src={ROOM_IMAGES.amsterdamCanalsNight}
           alt="Casas históricas inclinadas refletidas em um canal iluminado de Amsterdam à noite"
@@ -76,6 +76,7 @@ export function SalaIICanalFacades(): JSX.Element {
           size="md"
           tone="painting"
           motion="drift"
+          className="xl:mt-28"
           label="Gerrit Berckheyde · A Curva do Herengracht (c. 1672)"
         />
       </div>

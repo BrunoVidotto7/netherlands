@@ -49,12 +49,12 @@ export function SalaVCafeNights(): JSX.Element {
 
   return (
     <RoomSection room={ROOM_V} tag="TERRASSE DU CAFÉ">
-      <div className="flex flex-col items-center justify-center gap-10 lg:flex-row lg:gap-16">
+      <div className="flex flex-col items-center justify-center gap-14 xl:flex-row xl:gap-16 2xl:gap-24">
         <div className="relative flex items-center justify-center">
           <div
             aria-hidden="true"
             style={{ borderRadius: '50%' }}
-            className={`pointer-events-none absolute -inset-10 rounded-full transition-all duration-700 motion-reduce:transition-none ${
+            className={`pointer-events-none absolute -inset-10 rounded-full xl:-inset-16 transition-all duration-700 motion-reduce:transition-none ${
               lit
                 ? 'scale-105 bg-[radial-gradient(circle,rgba(223,139,66,0.34)_0%,rgba(240,194,89,0.14)_48%,transparent_74%)] opacity-100'
                 : 'scale-95 opacity-0'
@@ -94,6 +94,7 @@ export function SalaVCafeNights(): JSX.Element {
           size="md"
           tone="photo"
           motion="lantern"
+          className="xl:mt-28"
           label="Keizersgracht à noite · Luz quente na água"
         />
       </div>

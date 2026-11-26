@@ -14,12 +14,20 @@ export interface CircularMedallionProps {
   dimImage?: boolean;
   overlay?: ReactNode;
   label?: string;
+  /** Layout-only classes for the outer `<figure>` (ordering, stagger offsets). */
+  className?: string;
 }
 
-const SIZE_CLASSES: Record<MedallionSize, string> = {
-  sm: 'w-[clamp(11.5rem,28vw,15.5rem)]',
-  md: 'w-[clamp(14.5rem,35vw,21rem)]',
-  lg: 'w-[clamp(17.5rem,44vw,26.5rem)]',
+/**
+ * Featured medallion diameters. Below `xl` (1280px) rooms stack, so widths
+ * track the viewport (lg ≈ 86vw on a 375px phone, leaving room for the
+ * orbital rings inside the 20px gutter). From `xl` up two circles sit side by
+ * side, so widths scale with `vw` up to their large-desktop caps.
+ */
+export const MEDALLION_SIZE_CLASSES: Record<MedallionSize, string> = {
+  sm: 'w-[min(66vw,20rem)] xl:w-[clamp(14rem,19vw,21rem)]',
+  md: 'w-[min(78vw,28rem)] xl:w-[clamp(24rem,34vw,30rem)]',
+  lg: 'w-[min(86vw,34rem)] xl:w-[clamp(30rem,43vw,38rem)]',
 };
 
 const MOTION_CLASSES: Record<MedallionMotion, string> = {
@@ -42,6 +50,7 @@ export function CircularMedallion({
   dimImage = false,
   overlay,
   label,
+  className = '',
 }: CircularMedallionProps): JSX.Element {
   const reducedMotion = prefersReducedMotion();
   const motionClass = reducedMotion ? '' : MOTION_CLASSES[motion];
@@ -52,12 +61,22 @@ export function CircularMedallion({
   const dimClass = dimImage ? 'opacity-60 brightness-75' : 'opacity-100';
 
   return (
-    <figure className="relative m-0 flex flex-col items-center">
-      <div className={`relative aspect-square ${SIZE_CLASSES[size]} ${motionClass}`}>
+    <figure className={`relative m-0 flex flex-col items-center ${className}`}>
+      <div
+        data-medallion-size={size}
+        className={`relative aspect-square ${MEDALLION_SIZE_CLASSES[size]} ${motionClass}`}
+      >
         <div
           aria-hidden="true"
+          data-testid="medallion-orbit-outer"
           style={{ borderRadius: '50%' }}
-          className="pointer-events-none absolute -inset-3 rounded-full border border-[var(--color-hairline)] opacity-60"
+          className="medallion-orbit-ring medallion-orbit-ring-outer pointer-events-none absolute rounded-full"
+        />
+        <div
+          aria-hidden="true"
+          data-testid="medallion-orbit-inner"
+          style={{ borderRadius: '50%' }}
+          className="medallion-orbit-ring pointer-events-none absolute -inset-3 rounded-full"
         />
 
         <div
@@ -95,7 +114,7 @@ export function CircularMedallion({
       </div>
 
       {label ? (
-        <figcaption className="eyebrow-label mt-4 max-w-[20rem] text-center leading-relaxed text-[var(--color-cream-muted)]">
+        <figcaption className="eyebrow-label mt-[clamp(1.75rem,3.4vw,2.75rem)] max-w-[22rem] text-center leading-relaxed text-[var(--color-cream-muted)]">
           {label}
         </figcaption>
       ) : null}

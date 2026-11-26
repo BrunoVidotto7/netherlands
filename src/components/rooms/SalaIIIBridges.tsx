@@ -15,7 +15,7 @@ export function SalaIIIBridges(): JSX.Element {
 
   return (
     <RoomSection room={ROOM_III} tag="OPHAALBRUG">
-      <div className="flex flex-col items-center justify-center gap-10 lg:flex-row lg:gap-16">
+      <div className="flex flex-col items-center justify-center gap-14 xl:flex-row xl:gap-16 2xl:gap-24">
         <CircularMedallion
           src={ROOM_IMAGES.langloisBridge}
           alt="A Ponte Langlois em Arles pintada por Vincent van Gogh em 1888"
@@ -33,6 +33,7 @@ export function SalaIIIBridges(): JSX.Element {
           size="md"
           tone="photo"
           motion="lantern"
+          className="xl:mt-28"
           label="Magere Brug · Rio Amstel, Amsterdam"
         />
       </div>

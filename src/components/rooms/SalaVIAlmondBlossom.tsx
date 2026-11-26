@@ -28,7 +28,7 @@ export function SalaVIAlmondBlossom({
       tag="FEVEREIRO · AMSTERDAM"
       backgroundLayer={<CelebrationCanvas mode="ambient-petals" paused={paused} />}
     >
-      <div className="flex flex-col items-center justify-center gap-10 lg:flex-row lg:gap-16">
+      <div className="flex flex-col items-center justify-center gap-14 xl:flex-row xl:gap-16 2xl:gap-24">
         <CircularMedallion
           src={ROOM_IMAGES.almondBlossom}
           alt="Amendoeira em Flor pintada por Vincent van Gogh em fevereiro de 1890, acervo do Museu Van Gogh em Amsterdam"
@@ -44,6 +44,7 @@ export function SalaVIAlmondBlossom({
           size="md"
           tone="photo"
           motion="breeze"
+          className="xl:mt-28"
           label="Amsterdam em fevereiro · Canais & Museumplein"
         />
       </div>

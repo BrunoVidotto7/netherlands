@@ -27,46 +27,46 @@ export function DrawbridgeOverlay({ lifted }: DrawbridgeOverlayProps): JSX.Eleme
       aria-hidden="true"
       data-testid="drawbridge-overlay"
       data-lifted={lifted ? 'true' : 'false'}
-      className="h-full w-full overflow-visible"
+      className="golden-line-glow h-full w-full overflow-visible"
     >
       <g fill="none" stroke="#f0c259" strokeLinecap="round" strokeLinejoin="round">
         {/* Canal stone abutments & banks */}
         <path
           d="M 38 212 L 102 212 L 102 250 M 214 250 L 214 212 L 282 212"
-          strokeWidth="1.4"
-          strokeOpacity="0.82"
+          strokeWidth="2.4"
+          strokeOpacity="0.95"
           className="js-draw-path"
         />
 
         {/* Canal water surface */}
         <path
           d="M 92 252 Q 158 248 224 252 M 116 263 Q 158 260 200 263"
-          strokeOpacity="0.48"
-          strokeWidth="1.1"
+          strokeOpacity="0.72"
+          strokeWidth="1.9"
           className="js-draw-path"
         />
 
         {/* Overhead portal (hameipoort) */}
         <path
           d="M 102 212 L 102 108 M 82 212 L 102 138"
-          strokeWidth="1.8"
+          strokeWidth="3"
           className="js-draw-path"
         />
         <circle
           cx="102"
           cy="108"
-          r="4"
+          r="4.5"
           fill="#081020"
           stroke="#f0c259"
-          strokeWidth="1.6"
+          strokeWidth="2.4"
         />
         <circle
           cx="102"
           cy="212"
-          r="3.5"
+          r="4"
           fill="#081020"
           stroke="#f0c259"
-          strokeWidth="1.6"
+          strokeWidth="2.4"
         />
 
         {/* Overhead counterweight lever beam (balans) */}
@@ -82,7 +82,7 @@ export function DrawbridgeOverlay({ lifted }: DrawbridgeOverlayProps): JSX.Eleme
             y1="108"
             x2="210"
             y2="108"
-            strokeWidth="2.1"
+            strokeWidth="3.4"
             className="js-draw-path"
           />
           <line
@@ -90,8 +90,8 @@ export function DrawbridgeOverlay({ lifted }: DrawbridgeOverlayProps): JSX.Eleme
             y1="108"
             x2="102"
             y2="92"
-            strokeWidth="1.1"
-            strokeOpacity="0.7"
+            strokeWidth="1.9"
+            strokeOpacity="0.85"
             className="js-draw-path"
           />
           <line
@@ -99,8 +99,8 @@ export function DrawbridgeOverlay({ lifted }: DrawbridgeOverlayProps): JSX.Eleme
             y1="92"
             x2="210"
             y2="108"
-            strokeWidth="1.1"
-            strokeOpacity="0.7"
+            strokeWidth="1.9"
+            strokeOpacity="0.85"
             className="js-draw-path"
           />
           <rect
@@ -111,7 +111,7 @@ export function DrawbridgeOverlay({ lifted }: DrawbridgeOverlayProps): JSX.Eleme
             rx="2"
             fill="rgba(240, 194, 89, 0.16)"
             stroke="#df8b42"
-            strokeWidth="1.5"
+            strokeWidth="2.4"
             className="js-draw-path"
           />
         </g>
@@ -129,12 +129,12 @@ export function DrawbridgeOverlay({ lifted }: DrawbridgeOverlayProps): JSX.Eleme
             x2="210"
             y2="212"
             stroke="#df8b42"
-            strokeWidth="1.4"
-            strokeDasharray="4 3"
+            strokeWidth="2.3"
+            strokeDasharray="6 4.5"
             className="js-draw-path"
           />
-          <circle cx="210" cy="108" r="2.5" fill="#f0c259" stroke="none" />
-          <circle cx="210" cy="212" r="2.5" fill="#df8b42" stroke="none" />
+          <circle cx="210" cy="108" r="3.2" fill="#f0c259" stroke="none" />
+          <circle cx="210" cy="212" r="3.2" fill="#df8b42" stroke="none" />
         </g>
 
         {/* Movable bridge deck (val) */}
@@ -150,7 +150,7 @@ export function DrawbridgeOverlay({ lifted }: DrawbridgeOverlayProps): JSX.Eleme
             y1="212"
             x2="212"
             y2="212"
-            strokeWidth="2.2"
+            strokeWidth="3.6"
             className="js-draw-path"
           />
           <line
@@ -158,22 +158,22 @@ export function DrawbridgeOverlay({ lifted }: DrawbridgeOverlayProps): JSX.Eleme
             y1="205"
             x2="210"
             y2="205"
-            strokeWidth="1"
-            strokeOpacity="0.65"
+            strokeWidth="1.7"
+            strokeOpacity="0.82"
             className="js-draw-path"
           />
         </g>
 
         {/* Counterweight vector cue when lifted */}
         {lifted ? (
-          <g data-testid="bridge-lift-vectors" stroke="#df8b42" strokeWidth="1.2">
+          <g data-testid="bridge-lift-vectors" stroke="#df8b42" strokeWidth="2">
             <path
               d="M 42 134 L 42 152 M 38 148 L 42 153 L 46 148"
               className="js-draw-path"
             />
             <path
               d="M 196 164 A 64 64 0 0 0 184 140"
-              strokeDasharray="3 3"
+              strokeDasharray="4.5 4.5"
               className="js-draw-path"
             />
           </g>
