@@ -440,35 +440,56 @@ describe('App orchestration', () => {
     expect(mocks.lenisScrollTo).toHaveBeenLastCalledWith(0, expect.any(Object));
   });
 
-  it('derives scrollDim 0 → 0.54 → 0.62 and almondTint 0 → 0.85 → 0 purely from scroll position', async () => {
+  it('derives scrollDim 0 → 0.54 → 0.62 and both section tints purely from scroll position', async () => {
     await renderReadyApp();
-    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0, almondTint: 0 });
+    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0, almondTint: 0, nightCafeTint: 0 });
     expect(mocks.fromTo).not.toHaveBeenCalled();
 
     const onOpening = findBackdropTrigger('abertura');
+    const onNightCafe = findBackdropTrigger('madrugada');
     const onAlmond = findBackdropTrigger('fevereiro');
     const onEpilogue = findBackdropTrigger('epilogo');
 
     act(() => onOpening({ progress: 1 }));
-    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0.54, almondTint: 0 });
+    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0.54, almondTint: 0, nightCafeTint: 0 });
 
-    act(() => onAlmond({ progress: 0.5 }));
-    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0.54, almondTint: 0.85 });
+    act(() => onNightCafe({ progress: 0.5 }));
+    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0.54, almondTint: 0, nightCafeTint: 0.8 });
+
+    act(() => {
+      onNightCafe({ progress: 1 });
+      onAlmond({ progress: 0.5 });
+    });
+    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0.54, almondTint: 0.85, nightCafeTint: 0 });
 
     act(() => {
       onAlmond({ progress: 1 });
       onEpilogue({ progress: 1 });
     });
-    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0.62, almondTint: 0 });
+    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0.62, almondTint: 0, nightCafeTint: 0 });
 
     // Instant jump back to the top (replay, Home key, scrollbar drag): triggers
     // update in ascending start order, all at progress 0.
     act(() => {
       onOpening({ progress: 0 });
+      onNightCafe({ progress: 0 });
       onAlmond({ progress: 0 });
       onEpilogue({ progress: 0 });
     });
-    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0, almondTint: 0 });
+    expect(lastBackdropProps()).toMatchObject({ scrollDim: 0, almondTint: 0, nightCafeTint: 0 });
+  });
+
+  it('quantizes the Night Café tint so sub-step scroll jitter does not re-render the backdrop', async () => {
+    await renderReadyApp();
+    const onNightCafe = findBackdropTrigger('madrugada');
+
+    act(() => onNightCafe({ progress: 0.5 }));
+    const backdropRenders = vi.mocked(StarryBackdrop).mock.calls.length;
+    expect(lastBackdropProps().nightCafeTint).toBe(0.8);
+
+    act(() => onNightCafe({ progress: 0.5004 }));
+
+    expect(vi.mocked(StarryBackdrop).mock.calls.length).toBe(backdropRenders);
   });
 
   it('locks page scroll while the preloader is up and restores it once ready', async () => {
@@ -551,7 +572,7 @@ describe('App orchestration', () => {
       );
       expect(roomTriggers).toHaveLength(1);
     }
-    for (const slug of ['abertura', 'fevereiro', 'epilogo']) {
+    for (const slug of ['abertura', 'madrugada', 'fevereiro', 'epilogo']) {
       const section = document.getElementById(slug);
       expect(
         mocks.scrollTriggers.filter((vars) => vars.trigger === section && !vars.onEnter),

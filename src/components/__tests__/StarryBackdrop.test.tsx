@@ -189,6 +189,7 @@ describe('StarryBackdrop', () => {
       <StarryBackdrop
         scrollDim={0}
         almondTint={0}
+        nightCafeTint={0}
         paused={false}
         showFlowLines={false}
         onFlowReady={onFlowReady}
@@ -243,6 +244,7 @@ describe('StarryBackdrop', () => {
       <StarryBackdrop
         scrollDim={0}
         almondTint={0}
+        nightCafeTint={0}
         paused={false}
         showFlowLines={true}
         onFlowReady={onFlowReady}
@@ -275,12 +277,17 @@ describe('StarryBackdrop', () => {
       expect.objectContaining({ name: 'uAlmondTint' }),
       expect.any(Number),
     );
+    expect(mockGl.uniform1f).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'uNightCafeTint' }),
+      expect.any(Number),
+    );
 
     // Pause motion -> cancels pending animation frame
     rerender(
       <StarryBackdrop
         scrollDim={0.54}
         almondTint={0.85}
+        nightCafeTint={0}
         paused={true}
         showFlowLines={true}
         onFlowReady={onFlowReady}
@@ -296,6 +303,7 @@ describe('StarryBackdrop', () => {
       <StarryBackdrop
         scrollDim={0.54}
         almondTint={0.85}
+        nightCafeTint={0}
         paused={false}
         showFlowLines={false}
         onFlowReady={onFlowReady}
@@ -336,6 +344,7 @@ describe('StarryBackdrop', () => {
       <StarryBackdrop
         scrollDim={0.2}
         almondTint={0}
+        nightCafeTint={0}
         paused={true}
         showFlowLines={false}
         onFlowReady={onFlowReady}
@@ -360,6 +369,54 @@ describe('StarryBackdrop', () => {
     expect(mockGl.viewport).toHaveBeenLastCalledWith(0, 0, 1, 1);
   });
 
+  it('redraws the paused sky with the new Night Café tint applied directly, without easing', async () => {
+    const mockGl = createMockWebGLContext();
+    installMockImage('load');
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockImplementation((contextId: string) => {
+      if (contextId === 'webgl' || contextId === 'experimental-webgl') {
+        return mockGl;
+      }
+      return createMock2DContext();
+    }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+    window.requestAnimationFrame = vi.fn(() => 1);
+
+    const props = { scrollDim: 0.54, almondTint: 0, paused: true, showFlowLines: false };
+    const { rerender } = render(<StarryBackdrop {...props} nightCafeTint={0} />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const drawsBefore = mockGl.drawArrays.mock.calls.length;
+
+    rerender(<StarryBackdrop {...props} nightCafeTint={0.8} />);
+
+    expect(mockGl.drawArrays.mock.calls.length).toBeGreaterThan(drawsBefore);
+    const tintCalls = mockGl.uniform1f.mock.calls.filter(
+      ([location]) => (location as { name: string }).name === 'uNightCafeTint',
+    );
+    expect(tintCalls.at(-1)?.[1]).toBe(0.8);
+  });
+
+  it('layers a red-to-green Night Café veil over the fallback image in proportion to the tint', () => {
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockImplementation((contextId: string) => {
+      if (contextId === 'webgl' || contextId === 'experimental-webgl') {
+        return null;
+      }
+      return createMock2DContext();
+    }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+    const props = { scrollDim: 0.54, almondTint: 0, paused: false, showFlowLines: false };
+    const { rerender } = render(<StarryBackdrop {...props} nightCafeTint={0.8} />);
+
+    const cafeVeil = screen.getByTestId('night-cafe-veil');
+    expect(Number(cafeVeil.style.opacity)).toBeCloseTo(0.54 * 0.8);
+    expect(cafeVeil.style.background).toContain('--color-night-cafe-green');
+    expect(cafeVeil.style.background).toContain('--color-night-cafe-red');
+
+    rerender(<StarryBackdrop {...props} nightCafeTint={0} />);
+    const idleVeil = screen.queryByTestId('night-cafe-veil');
+    expect(idleVeil === null || Number(idleVeil.style.opacity) === 0).toBe(true);
+  });
+
   it('falls back cleanly on shader compile error, image load error, or webglcontextlost', async () => {
     const mockGl = createMockWebGLContext({ compileOk: false });
     const onFlowReady = vi.fn();
@@ -376,6 +433,7 @@ describe('StarryBackdrop', () => {
       <StarryBackdrop
         scrollDim={0}
         almondTint={0}
+        nightCafeTint={0}
         paused={true}
         showFlowLines={false}
         onFlowReady={onFlowReady}
@@ -407,6 +465,7 @@ describe('StarryBackdrop', () => {
       <StarryBackdrop
         scrollDim={0}
         almondTint={0}
+        nightCafeTint={0}
         paused={false}
         showFlowLines={false}
         onFlowReady={onFlowReadyLost}
@@ -434,6 +493,7 @@ describe('StarryBackdrop', () => {
       <StarryBackdrop
         scrollDim={0}
         almondTint={0}
+        nightCafeTint={0}
         paused={true}
         showFlowLines={false}
         onFlowReady={errOnFlowReady}
@@ -490,6 +550,7 @@ describe('StarryBackdrop', () => {
       <StarryBackdrop
         scrollDim={0}
         almondTint={0}
+        nightCafeTint={0}
         paused={false}
         showFlowLines={false}
         onFlowReady={onFlowReady}
@@ -504,6 +565,7 @@ describe('StarryBackdrop', () => {
       <StarryBackdrop
         scrollDim={0.1}
         almondTint={0}
+        nightCafeTint={0}
         paused={false}
         showFlowLines={true}
         onFlowReady={onFlowReady}
@@ -531,6 +593,7 @@ describe('StarryBackdrop', () => {
       <StarryBackdrop
         scrollDim={0.54}
         almondTint={0.85}
+        nightCafeTint={0}
         paused={false}
         showFlowLines={false}
         onFlowReady={onFlowReady}
@@ -540,6 +603,7 @@ describe('StarryBackdrop', () => {
       <StarryBackdrop
         scrollDim={0.62}
         almondTint={0}
+        nightCafeTint={0}
         paused={false}
         showFlowLines={true}
         onFlowReady={onFlowReady}

@@ -6,6 +6,7 @@ import { prefersReducedMotion } from './reducedMotion';
 export interface BackdropLevels {
   scrollDim: number;
   almondTint: number;
+  nightCafeTint: number;
 }
 
 export interface ExhibitionChoreographyCallbacks {
@@ -14,27 +15,31 @@ export interface ExhibitionChoreographyCallbacks {
   onBackdropChange: (levels: BackdropLevels) => void;
 }
 
-/** Night veil over the sky: bright in Sala I, dimmed through II–V, deepest at VII. */
+/** Night veil over the sky: bright in Sala I, dimmed through the gallery, deepest at the Epílogo. */
 export const BACKDROP_DIM = {
   opening: 0,
   gallery: 0.54,
   epilogue: 0.62,
 } as const;
 
-/** Peak turquoise almond tint, reached mid-way through Sala VI. */
+/** Peak turquoise almond tint, reached mid-way through Fevereiro. */
 export const ALMOND_TINT_PEAK = 0.85;
+
+/** Peak Night Café red/green tint, reached mid-way through Madrugada. */
+export const NIGHT_CAFE_TINT_PEAK = 0.8;
 
 export const INITIAL_BACKDROP_LEVELS: BackdropLevels = {
   scrollDim: BACKDROP_DIM.opening,
   almondTint: 0,
+  nightCafeTint: 0,
 };
 
 function clampUnit(value: number): number {
   return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
 }
 
-/** Rises 0 → 1 → 0 across Sala VI, so the tint fades in and back out. */
-export function almondTintEase(progress: number): number {
+/** Rises 0 → 1 → 0 across a room, so its tint fades in and back out. */
+export function sectionTintEase(progress: number): number {
   return Math.sin(Math.PI * clampUnit(progress));
 }
 
@@ -42,9 +47,11 @@ export function almondTintEase(progress: number): number {
 export interface BackdropProgress {
   /** Sala I: its top at the viewport top → its bottom leaving the top. */
   opening: number;
-  /** Sala VI: entering from the bottom → leaving at the top. */
+  /** Madrugada: entering from the bottom → leaving at the top. */
+  nightCafe: number;
+  /** Fevereiro: entering from the bottom → leaving at the top. */
   almond: number;
-  /** Sala VII: entering from the bottom → its top reaching the viewport top. */
+  /** Epílogo: entering from the bottom → its top reaching the viewport top. */
   epilogue: number;
 }
 
@@ -60,7 +67,8 @@ export function computeBackdropLevels(progress: BackdropProgress): BackdropLevel
       BACKDROP_DIM.opening +
       (BACKDROP_DIM.gallery - BACKDROP_DIM.opening) * opening +
       (BACKDROP_DIM.epilogue - BACKDROP_DIM.gallery) * epilogue,
-    almondTint: ALMOND_TINT_PEAK * almondTintEase(progress.almond),
+    almondTint: ALMOND_TINT_PEAK * sectionTintEase(progress.almond),
+    nightCafeTint: NIGHT_CAFE_TINT_PEAK * sectionTintEase(progress.nightCafe),
   };
 }
 
@@ -102,6 +110,7 @@ interface BackdropSegment {
 
 const BACKDROP_SEGMENTS: readonly BackdropSegment[] = [
   { slug: 'abertura', key: 'opening', start: 'top top', end: 'bottom top' },
+  { slug: 'madrugada', key: 'nightCafe', start: 'top bottom', end: 'bottom top' },
   { slug: 'fevereiro', key: 'almond', start: 'top bottom', end: 'bottom top' },
   { slug: 'epilogo', key: 'epilogue', start: 'top bottom', end: 'top top' },
 ];
@@ -112,7 +121,7 @@ const BACKDROP_SEGMENTS: readonly BackdropSegment[] = [
  * lands on the correct levels no matter which trigger reports last.
  */
 function setupBackdropTracking(mainEl: HTMLElement, callbacks: ExhibitionChoreographyCallbacks): void {
-  const progress: BackdropProgress = { opening: 0, almond: 0, epilogue: 0 };
+  const progress: BackdropProgress = { opening: 0, nightCafe: 0, almond: 0, epilogue: 0 };
 
   for (const segment of BACKDROP_SEGMENTS) {
     const section = sectionOf(mainEl, segment.slug);

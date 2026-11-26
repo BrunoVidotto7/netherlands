@@ -26,7 +26,11 @@ function quantize(value: number, steps: number): number {
 }
 
 function sameLevels(a: BackdropLevels, b: BackdropLevels): boolean {
-  return a.scrollDim === b.scrollDim && a.almondTint === b.almondTint;
+  return (
+    a.scrollDim === b.scrollDim &&
+    a.almondTint === b.almondTint &&
+    a.nightCafeTint === b.nightCafeTint
+  );
 }
 
 /**
@@ -63,6 +67,7 @@ export function useExhibitionChoreography(
           const next = {
             scrollDim: quantize(levels.scrollDim, BACKDROP_STEPS),
             almondTint: quantize(levels.almondTint, BACKDROP_STEPS),
+            nightCafeTint: quantize(levels.nightCafeTint, BACKDROP_STEPS),
           };
           setBackdrop((prev) => (sameLevels(prev, next) ? prev : next));
         },

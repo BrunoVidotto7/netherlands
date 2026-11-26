@@ -14,6 +14,7 @@ import {
   type FlowFieldResult,
 } from '../lib/starryFlowField';
 import {
+  computeVeilWeights,
   drawStarryFrame,
   initStarryWebGL,
   type StarryGLResources,
@@ -22,6 +23,7 @@ import {
 export interface StarryBackdropProps {
   scrollDim: number;
   almondTint: number;
+  nightCafeTint: number;
   paused: boolean;
   showFlowLines: boolean;
   onFlowReady?: () => void;
@@ -59,6 +61,7 @@ interface ViewportMetrics {
 interface LiveBackdropProps {
   scrollDim: number;
   almondTint: number;
+  nightCafeTint: number;
   paused: boolean;
   showFlowLines: boolean;
 }
@@ -76,6 +79,7 @@ interface BackdropEngine {
   simTimeSec: number;
   currentScrollDim: number;
   currentAlmondTint: number;
+  currentNightCafeTint: number;
   ready: boolean;
   failed: boolean;
   disposed: boolean;
@@ -525,15 +529,18 @@ function renderBackdropFrame(
 
   const targetDim = clamp01(liveProps.scrollDim);
   const targetTint = clamp01(liveProps.almondTint);
+  const targetNightCafeTint = clamp01(liveProps.nightCafeTint);
 
   if (advanceMotion) {
     engine.simTimeSec += dtSec;
     engine.pointer.active += (engine.pointer.targetActive - engine.pointer.active) * 0.08;
     engine.currentScrollDim += (targetDim - engine.currentScrollDim) * 0.1;
     engine.currentAlmondTint += (targetTint - engine.currentAlmondTint) * 0.1;
+    engine.currentNightCafeTint += (targetNightCafeTint - engine.currentNightCafeTint) * 0.1;
   } else {
     engine.currentScrollDim = targetDim;
     engine.currentAlmondTint = targetTint;
+    engine.currentNightCafeTint = targetNightCafeTint;
   }
 
   const { width, height } = syncCanvasDimensions(
@@ -555,6 +562,7 @@ function renderBackdropFrame(
     pointerActive: engine.pointer.active,
     scrollDim: engine.currentScrollDim,
     almondTint: engine.currentAlmondTint,
+    nightCafeTint: engine.currentNightCafeTint,
   });
 
   const zoom = 1.0 + engine.currentScrollDim * 0.08;
@@ -753,6 +761,7 @@ function createBackdropEngine(
     simTimeSec: 0,
     currentScrollDim: clamp01(livePropsRef.current.scrollDim),
     currentAlmondTint: clamp01(livePropsRef.current.almondTint),
+    currentNightCafeTint: clamp01(livePropsRef.current.nightCafeTint),
     ready: false,
     failed: false,
     disposed: false,
@@ -873,6 +882,7 @@ function syncLoopWithPausedProp(
 export function StarryBackdrop({
   scrollDim,
   almondTint,
+  nightCafeTint,
   paused,
   showFlowLines,
   onFlowReady,
@@ -885,10 +895,11 @@ export function StarryBackdrop({
   const livePropsRef = useRef<LiveBackdropProps>({
     scrollDim,
     almondTint,
+    nightCafeTint,
     paused,
     showFlowLines,
   });
-  livePropsRef.current = { scrollDim, almondTint, paused, showFlowLines };
+  livePropsRef.current = { scrollDim, almondTint, nightCafeTint, paused, showFlowLines };
 
   const onFlowReadyRef = useRef(onFlowReady);
   onFlowReadyRef.current = onFlowReady;
@@ -913,7 +924,7 @@ export function StarryBackdrop({
 
   useEffect(() => {
     syncLoopWithPausedProp(loopControlsRef.current, paused);
-  }, [paused, scrollDim, almondTint, showFlowLines]);
+  }, [paused, scrollDim, almondTint, nightCafeTint, showFlowLines]);
 
   const canvasDisplay = webglFailed ? 'none' : 'block';
   const fallbackDisplay = webglFailed ? 'block' : 'none';
@@ -921,6 +932,8 @@ export function StarryBackdrop({
     almondTint > 0.1
       ? 'var(--color-almond-tint, #1d4956)'
       : 'var(--color-midnight, #081020)';
+  const fallbackDim = clamp01(scrollDim);
+  const veilWeights = computeVeilWeights(almondTint, nightCafeTint);
 
   return (
     <div
@@ -949,13 +962,24 @@ export function StarryBackdrop({
         style={{ display: fallbackDisplay }}
       />
       {webglFailed && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundColor: veilColor,
-            opacity: clamp01(scrollDim),
-          }}
-        />
+        <>
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundColor: veilColor,
+              opacity: fallbackDim * (1 - veilWeights.nightCafe),
+            }}
+          />
+          <div
+            data-testid="night-cafe-veil"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to bottom, var(--color-night-cafe-green, #17382a), var(--color-night-cafe-red, #4a1414))',
+              opacity: fallbackDim * veilWeights.nightCafe,
+            }}
+          />
+        </>
       )}
       <canvas
         id="brush-overlay"

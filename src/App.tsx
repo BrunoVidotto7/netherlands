@@ -107,6 +107,7 @@ export function App(): JSX.Element {
       <StarryBackdrop
         scrollDim={backdrop.scrollDim}
         almondTint={backdrop.almondTint}
+        nightCafeTint={backdrop.nightCafeTint}
         paused={paused}
         showFlowLines={showFlowLines}
         onFlowReady={flowReady.resolve}

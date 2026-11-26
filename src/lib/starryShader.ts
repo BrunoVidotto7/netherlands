@@ -23,6 +23,7 @@ export const STARRY_FRAG_SRC = `
   uniform float uPointerActive;
   uniform float uScrollDim;
   uniform float uAlmondTint;
+  uniform float uNightCafeTint;
 
   varying vec2 vUv;
 
@@ -107,10 +108,20 @@ export const STARRY_FRAG_SRC = `
     float pulse = 0.085 * sin(uTime * 1.6 + imgUV.x * 7.0 + imgUV.y * 5.0);
     col += vec3(1.0, 0.88, 0.45) * starGlow * (0.065 + pulse);
 
-    // Nocturnal veil (#081020) blending smoothly into Almond Blossom cyan (#1d4956) during Sala VI
+    // Nocturnal veil (#081020) shared with Almond Blossom cyan (#1d4956) in Fevereiro and
+    // Night Café green ceiling over red walls in Madrugada; weights match computeVeilWeights.
     vec3 midnightVeil = vec3(0.031, 0.063, 0.125);
     vec3 almondVeil = vec3(0.114, 0.286, 0.337);
-    vec3 veilColor = mix(midnightVeil, almondVeil, clamp(uAlmondTint, 0.0, 1.0));
+    vec3 cafeVeil = mix(vec3(0.290, 0.078, 0.078), vec3(0.090, 0.220, 0.165), smoothstep(0.35, 0.85, vUv.y));
+    float almondTint = clamp(uAlmondTint, 0.0, 1.0);
+    float cafeTint = clamp(uNightCafeTint, 0.0, 1.0);
+    float tintTotal = max(1.0, almondTint + cafeTint);
+    float almondWeight = almondTint / tintTotal;
+    float cafeWeight = cafeTint / tintTotal;
+    vec3 veilColor =
+      midnightVeil * (1.0 - (almondTint + cafeTint) / tintTotal) +
+      almondVeil * almondWeight +
+      cafeVeil * cafeWeight;
     col = mix(col, veilColor, clampedDim);
 
     // Soft atmospheric edge vignette
@@ -120,6 +131,32 @@ export const STARRY_FRAG_SRC = `
     gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
   }
 `;
+
+/** Share of the sky veil per colour; always non-negative and summing to 1. */
+export interface VeilWeights {
+  midnight: number;
+  almond: number;
+  nightCafe: number;
+}
+
+function clampTint(value: number): number {
+  return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
+}
+
+/**
+ * CSS-fallback twin of the shader's veil blend: each tint takes its own share and
+ * midnight keeps the rest; overlapping tints are scaled down together to sum to 1.
+ */
+export function computeVeilWeights(almondTint: number, nightCafeTint: number): VeilWeights {
+  const almond = clampTint(almondTint);
+  const nightCafe = clampTint(nightCafeTint);
+  const total = Math.max(1, almond + nightCafe);
+  return {
+    midnight: 1 - (almond + nightCafe) / total,
+    almond: almond / total,
+    nightCafe: nightCafe / total,
+  };
+}
 
 export interface StarryGLUniforms {
   readonly uTex: WebGLUniformLocation | null;
@@ -133,6 +170,7 @@ export interface StarryGLUniforms {
   readonly uPointerActive: WebGLUniformLocation | null;
   readonly uScrollDim: WebGLUniformLocation | null;
   readonly uAlmondTint: WebGLUniformLocation | null;
+  readonly uNightCafeTint: WebGLUniformLocation | null;
 }
 
 export interface StarryGLResources {
@@ -159,6 +197,7 @@ export interface StarryFrameUniformValues {
   readonly pointerActive: number;
   readonly scrollDim: number;
   readonly almondTint: number;
+  readonly nightCafeTint: number;
 }
 
 function compileShader(
@@ -231,6 +270,7 @@ function collectUniformLocations(
     uPointerActive: gl.getUniformLocation(program, 'uPointerActive'),
     uScrollDim: gl.getUniformLocation(program, 'uScrollDim'),
     uAlmondTint: gl.getUniformLocation(program, 'uAlmondTint'),
+    uNightCafeTint: gl.getUniformLocation(program, 'uNightCafeTint'),
   };
 }
 
@@ -405,6 +445,7 @@ export function drawStarryFrame(
   gl.uniform1f(uniforms.uPointerActive, frame.pointerActive);
   gl.uniform1f(uniforms.uScrollDim, frame.scrollDim);
   gl.uniform1f(uniforms.uAlmondTint, frame.almondTint);
+  gl.uniform1f(uniforms.uNightCafeTint, frame.nightCafeTint);
 
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }

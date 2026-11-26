@@ -31,10 +31,11 @@ import { ROOMS } from '../../content/rooms';
 import {
   ALMOND_TINT_PEAK,
   BACKDROP_DIM,
-  almondTintEase,
+  NIGHT_CAFE_TINT_PEAK,
   computeBackdropLevels,
   registerExhibitionChoreography,
   scheduleFontsRefresh,
+  sectionTintEase,
 } from '../exhibitionChoreography';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -88,48 +89,71 @@ function callbacks() {
   return { onProgress: vi.fn(), onRoomActive: vi.fn(), onBackdropChange: vi.fn() };
 }
 
-describe('almondTintEase', () => {
-  it('rises from 0 to a peak of 1 at the middle of Sala VI and falls back to 0', () => {
-    expect(almondTintEase(0)).toBeCloseTo(0);
-    expect(almondTintEase(0.25)).toBeCloseTo(Math.SQRT1_2);
-    expect(almondTintEase(0.5)).toBeCloseTo(1);
-    expect(almondTintEase(1)).toBeCloseTo(0);
-    expect(almondTintEase(-1)).toBeCloseTo(0);
-    expect(almondTintEase(2)).toBeCloseTo(0);
+describe('sectionTintEase', () => {
+  it('rises from 0 to a peak of 1 at the middle of its room and falls back to 0', () => {
+    expect(sectionTintEase(0)).toBeCloseTo(0);
+    expect(sectionTintEase(0.25)).toBeCloseTo(Math.SQRT1_2);
+    expect(sectionTintEase(0.5)).toBeCloseTo(1);
+    expect(sectionTintEase(1)).toBeCloseTo(0);
+    expect(sectionTintEase(-1)).toBeCloseTo(0);
+    expect(sectionTintEase(2)).toBeCloseTo(0);
   });
 });
 
 describe('computeBackdropLevels', () => {
   it('is 0 at the top of Sala I and reaches the gallery dim by the end of Sala I', () => {
-    expect(computeBackdropLevels({ opening: 0, almond: 0, epilogue: 0 })).toEqual({
+    expect(computeBackdropLevels({ opening: 0, nightCafe: 0, almond: 0, epilogue: 0 })).toEqual({
       scrollDim: BACKDROP_DIM.opening,
       almondTint: 0,
+      nightCafeTint: 0,
     });
-    expect(computeBackdropLevels({ opening: 0.5, almond: 0, epilogue: 0 }).scrollDim).toBeCloseTo(0.27);
-    expect(computeBackdropLevels({ opening: 1, almond: 0, epilogue: 0 }).scrollDim).toBe(
+    expect(computeBackdropLevels({ opening: 0.5, nightCafe: 0, almond: 0, epilogue: 0 }).scrollDim).toBeCloseTo(0.27);
+    expect(computeBackdropLevels({ opening: 1, nightCafe: 0, almond: 0, epilogue: 0 }).scrollDim).toBe(
       BACKDROP_DIM.gallery,
     );
   });
 
-  it('holds 0.54 through Sala VI while the almond tint rises to its peak and falls back', () => {
-    expect(computeBackdropLevels({ opening: 1, almond: 0.5, epilogue: 0 })).toEqual({
+  it('holds 0.54 through Fevereiro while the almond tint rises to its peak and falls back', () => {
+    expect(computeBackdropLevels({ opening: 1, nightCafe: 0, almond: 0.5, epilogue: 0 })).toEqual({
       scrollDim: BACKDROP_DIM.gallery,
       almondTint: ALMOND_TINT_PEAK,
+      nightCafeTint: 0,
     });
-    expect(computeBackdropLevels({ opening: 1, almond: 1, epilogue: 0 }).almondTint).toBeCloseTo(0);
+    expect(computeBackdropLevels({ opening: 1, nightCafe: 0, almond: 1, epilogue: 0 }).almondTint).toBeCloseTo(0);
   });
 
-  it('deepens to 0.62 as Sala VII reaches the top of the viewport', () => {
-    expect(computeBackdropLevels({ opening: 1, almond: 1, epilogue: 0.5 }).scrollDim).toBeCloseTo(0.58);
-    expect(computeBackdropLevels({ opening: 1, almond: 1, epilogue: 1 }).scrollDim).toBeCloseTo(
+  it('deepens to 0.62 as the Epílogo reaches the top of the viewport', () => {
+    expect(computeBackdropLevels({ opening: 1, nightCafe: 0, almond: 1, epilogue: 0.5 }).scrollDim).toBeCloseTo(0.58);
+    expect(computeBackdropLevels({ opening: 1, nightCafe: 0, almond: 1, epilogue: 1 }).scrollDim).toBeCloseTo(
       BACKDROP_DIM.epilogue,
     );
   });
 
-  it('clamps out-of-range and non-finite progress', () => {
-    expect(computeBackdropLevels({ opening: 2, almond: Number.NaN, epilogue: -1 })).toEqual({
+  it('warms to the Night Café peak mid-way through Madrugada and returns to normal after it', () => {
+    expect(computeBackdropLevels({ opening: 1, nightCafe: 0.5, almond: 0, epilogue: 0 })).toEqual({
       scrollDim: BACKDROP_DIM.gallery,
       almondTint: 0,
+      nightCafeTint: NIGHT_CAFE_TINT_PEAK,
+    });
+    expect(
+      computeBackdropLevels({ opening: 1, nightCafe: 1, almond: 0, epilogue: 0 }).nightCafeTint,
+    ).toBeCloseTo(0);
+  });
+
+  it('overlaps both tints at the Madrugada/Fevereiro boundary without changing the gallery dim', () => {
+    const levels = computeBackdropLevels({ opening: 1, nightCafe: 0.75, almond: 0.25, epilogue: 0 });
+    expect(levels.nightCafeTint).toBeGreaterThan(0);
+    expect(levels.almondTint).toBeGreaterThan(0);
+    expect(levels.scrollDim).toBe(BACKDROP_DIM.gallery);
+  });
+
+  it('clamps out-of-range and non-finite progress', () => {
+    expect(
+      computeBackdropLevels({ opening: 2, nightCafe: Number.NaN, almond: Number.NaN, epilogue: -1 }),
+    ).toEqual({
+      scrollDim: BACKDROP_DIM.gallery,
+      almondTint: 0,
+      nightCafeTint: 0,
     });
   });
 });
@@ -218,6 +242,7 @@ describe('registerExhibitionChoreography', () => {
     const triggers = backdropTriggers(main);
     expect(triggers.map((vars) => (vars.trigger as HTMLElement).id)).toEqual([
       'abertura',
+      'madrugada',
       'fevereiro',
       'epilogo',
     ]);
@@ -226,7 +251,11 @@ describe('registerExhibitionChoreography', () => {
     }
 
     triggers[0].onUpdate({ progress: 0.5 });
-    expect(cb.onBackdropChange).toHaveBeenLastCalledWith({ scrollDim: 0.27, almondTint: 0 });
+    expect(cb.onBackdropChange).toHaveBeenLastCalledWith({
+      scrollDim: 0.27,
+      almondTint: 0,
+      nightCafeTint: 0,
+    });
   });
 
   it('settles at scrollDim 0 after an instant jump to the top, whatever order triggers update in', () => {
@@ -234,29 +263,33 @@ describe('registerExhibitionChoreography', () => {
     const cb = callbacks();
     registerExhibitionChoreography(main, cb);
     const triggers = backdropTriggers(main);
+    const top = { scrollDim: 0, almondTint: 0, nightCafeTint: 0 };
 
-    // Parked at the bottom of Sala VII: every segment is complete.
+    // Parked at the bottom of Sala IX: every segment is complete.
     for (const vars of triggers) {
       vars.onUpdate({ progress: 1 });
     }
     expect(cb.onBackdropChange).toHaveBeenLastCalledWith({
       scrollDim: expect.closeTo(0.62),
       almondTint: expect.closeTo(0),
+      nightCafeTint: expect.closeTo(0),
     });
 
-    // Jump to the top: ScrollTrigger updates in ascending start order, all at progress 0.
-    for (const vars of triggers) {
-      vars.onUpdate({ progress: 0 });
+    // Jump to the top from mid-scroll: every trigger reports 0, in ascending, reverse and shuffled order.
+    const orders = [
+      [0, 1, 2, 3],
+      [3, 2, 1, 0],
+      [2, 0, 3, 1],
+    ];
+    for (const order of orders) {
+      for (const vars of triggers) {
+        vars.onUpdate({ progress: 0.5 });
+      }
+      for (const index of order) {
+        triggers[index].onUpdate({ progress: 0 });
+      }
+      expect(cb.onBackdropChange).toHaveBeenLastCalledWith(top);
     }
-    expect(cb.onBackdropChange).toHaveBeenLastCalledWith({ scrollDim: 0, almondTint: 0 });
-
-    for (const vars of triggers) {
-      vars.onUpdate({ progress: 1 });
-    }
-    for (const vars of [...triggers].reverse()) {
-      vars.onUpdate({ progress: 0 });
-    }
-    expect(cb.onBackdropChange).toHaveBeenLastCalledWith({ scrollDim: 0, almondTint: 0 });
   });
 
   it('reveals headings and traces only solid, measurable SVG paths', () => {
@@ -287,8 +320,8 @@ describe('registerExhibitionChoreography', () => {
     expect(mocks.from).not.toHaveBeenCalled();
     expect(mocks.set).not.toHaveBeenCalled();
     expect(mocks.to).not.toHaveBeenCalled();
-    expect(backdropTriggers(main)).toHaveLength(3);
-    expect(mocks.create).toHaveBeenCalledTimes(ROOMS.length + 1 + 3);
+    expect(backdropTriggers(main)).toHaveLength(4);
+    expect(mocks.create).toHaveBeenCalledTimes(ROOMS.length + 1 + 4);
   });
 
   it('tolerates missing room sections', () => {
